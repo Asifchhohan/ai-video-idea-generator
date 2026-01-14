@@ -1,0 +1,136 @@
+<div *ngIf="!isMobile" class="flex h-screen">
+    <!-- Left Side: Quote & Branding -->
+    <div class="hidden lg:flex flex-1 bg-gradient-to-br from-black to-blue-900 text-white p-12 items-center justify-center">
+      <div class="max-w-md text-left">
+        <h2 (click)="navigateToHome()" class="absolute top-6 left-6 text-2xl font-bold logo">Tubey<span class="text-blue-400">Trend</span></h2>
+        <p class="text-lg custom-text">
+          “We use TrendingTube every day to manage keywords, audit video performance, and research what’s winning in our niche.”
+        </p>
+        <div class="flex items-center mt-6">
+          <img class="h-12 w-12 rounded-full mr-3" src="assets/sean-cannell.jpg" alt="Sean Cannell">
+          <div>
+            <p class="font-semibold">Sean Cannell</p>
+            <p class="text-sm text-gray-300">2.7M subs</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Right Side: Login Form -->
+    <div class="flex flex-col justify-center items-center w-full lg:w-1/2 bg-[rgb(41,46,72)] text-white p-8">
+      <h2 class="text-3xl font-semibold mb-6">Log in to TrendingTube</h2>
+  
+      <!-- Google Login -->
+      
+          <button class="google-signup-btn" (click)="signInWithGoogle()">
+              <img src="assets/googleIcon.png" alt="Google Logo" />
+            Sign in with Google
+          </button>
+     
+      
+  
+      <!-- Login Form -->
+      <form class="w-full max-w-sm setMargin ">
+      
+        <div class="mb-4">
+          <label class="text-sm titlefont">Email</label>
+          <input type="email" [(ngModel)]="email" name="useremail" placeholder="Add your email" class="w-full bg-[#262b44] text-white text-sm py-3 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400 setInputRadius">
+        </div>
+  
+        <div class="mb-4">
+          <label class="text-sm titlefont">Password</label>
+          <div class="relative">
+            <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" name="password"
+                   placeholder="Enter a password" 
+                   class="w-full bg-[#262b44] text-white text-sm py-3 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400 setInputRadius"
+                   #passwordInput>
+            
+            <!-- Eye Icon Button -->
+            <span class="absolute right-3 top-3 cursor-pointer text-white" (click)="togglePassword()">
+              <i class="{{ showPassword ? 'fas fa-eye-slash' : 'fas fa-eye' }}"></i>
+            </span>
+            
+          </div>
+        </div>
+        
+  
+        <!-- Forgot Password -->
+        <div class="mb-4 text-right text-sm">
+          <a href="#" class="text-blue-400 hover:underline">Forgot your password?</a>
+        </div>
+  
+        <!-- Login Button -->
+        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-lg" (click)="login()">
+          Log in to your account
+        </button>
+       <!-- Terms & Privacy -->
+       <p class="text-xs text-gray-400 mt-4 text-center">
+        By creating a vidIQ account you agree with AvgTube <a href="#" class="text-blue-400">Terms of Service</a> and <a href="#" class="text-blue-400">Privacy Policy</a>.
+      </p>
+        <!-- Signup Link -->
+        <p class="mt-6 text-sm text-center">Don't have an account? <a href="signup" class="text-blue-400 hover:underline">Sign up here</a></p>
+      </form>
+    </div>
+  </div>
+  
+
+  <!-- Mobile Layout -->
+<div *ngIf="isMobile" class="container-mobile">
+  <div class="mobile-header">
+    <h2 (click)="navigateToHome()" class="logo-mobile">Tubey<span class="logo-highlight">Trend</span></h2>
+  </div>
+
+  <div class="mobile-content">
+    <div class="mobile-quote">
+      <p class="quote-mobile">
+        "We use TrendingTube every day to manage keywords, audit video performance, and research what's winning in our niche."
+      </p>
+      <div class="author-mobile">
+        <img class="author-img-mobile" src="assets/sean-cannell.jpg" alt="Sean Cannell">
+        <div class="author-info-mobile">
+          <strong>Sean Cannell</strong>
+          <span>2.7M subs</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-card-mobile">
+      <h2>Log in to TubeyTrend</h2>
+
+      <button class="google-btn-mobile" (click)="signInWithGoogle()">
+        <img src="assets/googleIcon.png" alt="Google">
+        Sign in with Google
+      </button>
+
+      <div class="divider-mobile">or</div>
+
+      <form class="login-form-mobile">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="email" name="useremail" placeholder="Add your email">
+
+        <label>Password</label>
+        <div class="password-box-mobile">
+          <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" name="password"
+                 placeholder="Enter a password" #passwordInput>
+          <span class="eye-mobile" (click)="togglePassword()">
+            <i class="{{ showPassword ? 'fas fa-eye-slash' : 'fas fa-eye' }}"></i>
+          </span>
+        </div>
+
+        <a href="#" class="forgot-mobile">Forgot your password?</a>
+
+        <button class="login-btn-mobile" (click)="login()">Log in to your account</button>
+
+        <p class="terms-mobile">
+          By creating a vidIQ account you agree with our
+          <a href="#">Terms of Service</a> and
+          <a href="#">Privacy Policy</a>.
+        </p>
+
+        <p class="signup-mobile">
+          Don't have an account? <a routerLink="/signup">Sign up here</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>

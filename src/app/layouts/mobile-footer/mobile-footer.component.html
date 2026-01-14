@@ -1,0 +1,27 @@
+<div *ngIf="isMobile" class="mobile-footer" role="navigation" aria-label="mobile footer">
+  <nav class="mf-inner">
+    <a routerLink="/trending-today" class="mf-item" aria-label="Trending Today">
+      <i class="fa-solid fa-calendar-day"></i>
+      <span>Today</span>
+    </a>
+
+    <a routerLink="/video-optimize" class="mf-item" aria-label="Video Optimize">
+      <i class="fa-solid fa-clipboard-check"></i>
+      <span>Optimize</span>
+    </a>
+
+    <a routerLink="/pricing" class="mf-cta" aria-label="Upgrade plan">
+      <i class="fa-solid fa-rocket"></i>
+    </a>
+
+    <a routerLink="/thumbnail-maker" class="mf-item" aria-label="Thumbnail Maker">
+      <i class="fa-solid fa-image"></i>
+      <span>Thumbnail</span>
+    </a>
+
+    <a routerLink="/trending-ideas" class="mf-item" aria-label="Trending Ideas">
+      <i class="fa-solid fa-lightbulb"></i>
+      <span>Ideas</span>
+    </a>
+  </nav>
+</div>

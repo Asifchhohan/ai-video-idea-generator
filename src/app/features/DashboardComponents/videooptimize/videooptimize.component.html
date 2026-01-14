@@ -1,0 +1,340 @@
+<div *ngIf="!isMobile">
+  <div class="optimize-wrapper">
+    <!-- Sidebar on the Left -->
+    <app-dashboardsidebar class="sidebar"></app-dashboardsidebar>
+
+    <!-- Main Optimize Content -->
+    <div class="optimize-container">
+      <!-- Heading and Toggle -->
+      <div class="header-row">
+        <div>
+          <h1>Optimize</h1>
+          <!-- Credits Display -->
+          <div class="credits-section">
+            <app-credits-display [compact]="false"></app-credits-display>
+          </div>
+          <p>{{ viewType === 'videos' ? 'All videos' : 'All shorts' }}</p>
+        </div>
+        <div class="toggle-buttons">
+          <button [class.active]="viewType === 'videos'" (click)="setViewType('videos')">Videos</button>
+          <button [class.active]="viewType === 'shorts'" (click)="setViewType('shorts')">Shorts</button>
+        </div>
+      </div>
+
+      <!-- Video Cards Row (dynamic rendering) -->
+      <div class="videos-row">
+        <div class="video-card" *ngFor="let video of getFilteredVideos()">
+          <img [src]="video.thumbnail" alt="{{ video.title }}" class="thumbnail" />
+          <h3>{{ video.title }}</h3>
+          <p class="info">{{ video.views | number }} views • {{ video.uploadDate }}</p>
+          <button class="boost-btn" (click)="onScoreVideo(video)">Score with Boost</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile view -->
+<app-dashboardheader *ngIf="isMobile"></app-dashboardheader>
+<div *ngIf="isMobile" class="videooptimize-mobile">
+  <div class="mobile-container">
+    <div class="mobile-header">
+      <div>
+        <h1>Optimize</h1>
+        <p>{{ viewType === 'videos' ? 'All videos' : 'All shorts' }}</p>
+      </div>
+      <div class="mobile-toggle">
+        <button [class.active]="viewType === 'videos'" (click)="setViewType('videos')">Videos</button>
+        <button [class.active]="viewType === 'shorts'" (click)="setViewType('shorts')">Shorts</button>
+      </div>
+    </div>
+
+    <div class="mobile-search">
+      <!-- mobile search or filter placeholder (keeps behavior identical to desktop) -->
+    </div>
+
+    <div class="mobile-list">
+      <div class="mobile-card" *ngFor="let video of getFilteredVideos()">
+        <img [src]="video.thumbnail" alt="{{ video.title }}" class="mobile-thumb" />
+        <div class="mobile-body">
+          <h3>{{ video.title }}</h3>
+          <p class="info">{{ video.views | number }} views • {{ video.uploadDate }}</p>
+        </div>
+        <div class="mobile-actions">
+          <button class="boost-btn" (click)="onScoreVideo(video)">Score</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-mobile-footer *ngIf="isMobile"></app-mobile-footer>
+
+<!-- Score Modal (shared, keep single instance for both views) -->
+<div class="score-modal-overlay" *ngIf="showScoreModal && selectedVideoForScore" (click)="closeScoreModal()">
+  <div class="score-modal-content" (click)="$event.stopPropagation()">
+    <!-- Modal Header -->
+    <div class="score-modal-header">
+      <h2>Video Score Analysis</h2>
+      <button class="modal-close" (click)="closeScoreModal()">
+        <i class="fa-solid fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="score-modal-body">
+      <!-- Video Info -->
+      <div class="video-info-section">
+        <img [src]="selectedVideoForScore.thumbnail" alt="{{ selectedVideoForScore.title }}" class="modal-thumbnail" />
+        <div class="video-details">
+          <h3>{{ selectedVideoForScore.title }}</h3>
+          <p class="meta">{{ selectedVideoForScore.views | number }} views • {{ selectedVideoForScore.uploadDate }}</p>
+        </div>
+      </div>
+
+      <!-- Overall Score -->
+      <div class="overall-score">
+        <div class="score-circle" [style.borderColor]="getScoreColor(getOverallScore())">
+          <span class="score-value">{{ getOverallScore() }}</span>
+          <span class="score-label">Overall</span>
+        </div>
+        <p class="score-description">{{ getOverallScore() >= 80 ? 'Excellent!' : getOverallScore() >= 60 ? 'Good' :
+          'Needs Improvement' }}</p>
+      </div>
+
+      <!-- Individual Scores -->
+      <div class="scores-grid">
+        <div class="score-card">
+          <div class="score-label-text">Title Score</div>
+          <div class="score-bar">
+            <div class="score-fill" [style.width]="scoreData.titleScore + '%'"
+              [style.backgroundColor]="getScoreColor(scoreData.titleScore)"></div>
+          </div>
+          <div class="score-number">{{ scoreData.titleScore }}/100</div>
+        </div>
+
+        <div class="score-card">
+          <div class="score-label-text">Thumbnail Score</div>
+          <div class="score-bar">
+            <div class="score-fill" [style.width]="scoreData.thumbnailScore + '%'"
+              [style.backgroundColor]="getScoreColor(scoreData.thumbnailScore)"></div>
+          </div>
+          <div class="score-number">{{ scoreData.thumbnailScore }}/100</div>
+        </div>
+
+        <div class="score-card">
+          <div class="score-label-text">Description Score</div>
+          <div class="score-bar">
+            <div class="score-fill" [style.width]="scoreData.descriptionScore + '%'"
+              [style.backgroundColor]="getScoreColor(scoreData.descriptionScore)"></div>
+          </div>
+          <div class="score-number">{{ scoreData.descriptionScore }}/100</div>
+        </div>
+
+        <div class="score-card">
+          <div class="score-label-text">Tags Score</div>
+          <div class="score-bar">
+            <div class="score-fill" [style.width]="scoreData.tagsScore + '%'"
+              [style.backgroundColor]="getScoreColor(scoreData.tagsScore)"></div>
+          </div>
+          <div class="score-number">{{ scoreData.tagsScore }}/100</div>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="recommendations">
+        <h4>Recommendations</h4>
+        <ul>
+          <li *ngIf="scoreData.titleScore < 80">✓ Improve your title with more relevant keywords</li>
+          <li *ngIf="scoreData.thumbnailScore < 80">✓ Create a more eye-catching thumbnail</li>
+          <li *ngIf="scoreData.descriptionScore < 80">✓ Add a more detailed and SEO-optimized description</li>
+          <li *ngIf="scoreData.tagsScore < 80">✓ Add more relevant tags to increase discoverability</li>
+          <li *ngIf="getOverallScore() >= 80">🎉 Great job! Your video is well-optimized!</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Modal Actions -->
+    <div class="score-modal-actions">
+      <button class="btn-secondary" (click)="closeScoreModal()">Close</button>
+      <button class="btn-primary" (click)="onGetFullAnalysis()">Get Full Analysis</button>
+    </div>
+  </div>
+</div>
+
+<!-- Full Analysis Modal -->
+<div class="full-analysis-modal-overlay" *ngIf="showFullAnalysisModal && fullAnalysisData"
+  (click)="closeFullAnalysisModal()">
+  <div class="full-analysis-modal-content" (click)="$event.stopPropagation()">
+    <!-- Modal Header -->
+    <div class="full-analysis-modal-header">
+      <h2>Complete Video Analysis Report</h2>
+      <button class="modal-close" (click)="closeFullAnalysisModal()">
+        <i class="fa-solid fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="full-analysis-modal-body">
+      <!-- Video Overview -->
+      <div class="analysis-section">
+        <h3>📊 Video Overview</h3>
+        <div class="video-overview">
+          <img [src]="fullAnalysisData.video.thumbnail" alt="{{ fullAnalysisData.video.title }}"
+            class="analysis-thumbnail" />
+          <div class="overview-details">
+            <h4>{{ fullAnalysisData.video.title }}</h4>
+            <p class="meta">{{ fullAnalysisData.video.views | number }} views • {{ fullAnalysisData.video.uploadDate }}
+            </p>
+            <div class="overall-score-display">
+              <span class="score-badge" [style.backgroundColor]="getScoreColor(fullAnalysisData.overallScore)">
+                Overall Score: {{ fullAnalysisData.overallScore }}/100
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Scores Analysis -->
+      <div class="analysis-section">
+        <h3>🔍 Detailed Performance Analysis</h3>
+        <div class="detailed-scores">
+          <div class="score-detail-card" *ngFor="let score of getScoreDetails()">
+            <div class="score-header">
+              <h4>{{ score.label }}</h4>
+              <span class="score-value" [style.color]="getScoreColor(score.value)">{{ score.value }}/100</span>
+            </div>
+            <p class="analysis-text">{{ score.analysis }}</p>
+            <div class="recommendations" *ngIf="score.recommendations.length > 0">
+              <h5>💡 Recommendations:</h5>
+              <ul>
+                <li *ngFor="let rec of score.recommendations">{{ rec }}</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEO Metrics -->
+      <div class="analysis-section">
+        <h3>🎯 SEO Performance Metrics</h3>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Keyword Density</div>
+            <div class="metric-value">{{ fullAnalysisData.seoMetrics.keywordDensity }}%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Readability Score</div>
+            <div class="metric-value">{{ fullAnalysisData.seoMetrics.readabilityScore }}/100</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Search Volume</div>
+            <div class="metric-value">{{ fullAnalysisData.seoMetrics.searchVolume | number }}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Competition Level</div>
+            <div class="metric-value">{{ fullAnalysisData.seoMetrics.competitionLevel }}</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">CTR Potential</div>
+            <div class="metric-value">{{ fullAnalysisData.seoMetrics.clickThroughRate }}%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Avg. Position</div>
+            <div class="metric-value">#{{ fullAnalysisData.seoMetrics.averagePosition }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Competitor Analysis -->
+      <div class="analysis-section">
+        <h3>🏆 Competitor Analysis</h3>
+        <div class="competitor-data">
+          <div class="competitor-metrics">
+            <div class="metric-item">
+              <span class="label">Market Average Views:</span>
+              <span class="value">{{ fullAnalysisData.competitorAnalysis.averageViews | number }}</span>
+            </div>
+            <div class="metric-item">
+              <span class="label">Average Engagement:</span>
+              <span class="value">{{ fullAnalysisData.competitorAnalysis.averageEngagement }}%</span>
+            </div>
+            <div class="metric-item">
+              <span class="label">Your Market Share:</span>
+              <span class="value">{{ fullAnalysisData.competitorAnalysis.marketShare }}%</span>
+            </div>
+          </div>
+          <div class="top-competitors">
+            <h4>Top Performing Similar Videos:</h4>
+            <div class="competitor-list">
+              <div class="competitor-item" *ngFor="let comp of fullAnalysisData.competitorAnalysis.topCompetitors">
+                <span class="comp-title">{{ comp.title }}</span>
+                <span class="comp-views">{{ comp.views | number }} views</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trend Analysis -->
+      <div class="analysis-section">
+        <h3>📈 Trend & Algorithm Insights</h3>
+        <div class="trend-data">
+          <div class="trend-item">
+            <h4>🔥 Trending Topics in Your Niche:</h4>
+            <div class="trend-tags">
+              <span class="trend-tag" *ngFor="let topic of fullAnalysisData.trendAnalysis.trendingTopics">{{ topic
+                }}</span>
+            </div>
+          </div>
+          <div class="trend-item">
+            <h4>📅 Seasonal Trends:</h4>
+            <ul class="seasonal-list">
+              <li *ngFor="let trend of fullAnalysisData.trendAnalysis.seasonalTrends">{{ trend }}</li>
+            </ul>
+          </div>
+          <div class="trend-item">
+            <h4>🤖 Key Algorithm Factors:</h4>
+            <div class="algorithm-factors">
+              <span class="factor" *ngFor="let factor of fullAnalysisData.trendAnalysis.algorithmFactors">{{ factor
+                }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Performance Prediction -->
+      <div class="analysis-section">
+        <h3>🔮 Performance Prediction</h3>
+        <div class="prediction-card">
+          <div class="prediction-header">
+            <h4>Projected Growth ({{ fullAnalysisData.performancePrediction.timeFrame }})</h4>
+            <span class="confidence">Confidence: {{ fullAnalysisData.performancePrediction.confidence }}%</span>
+          </div>
+          <div class="prediction-metrics">
+            <div class="pred-metric">
+              <span class="label">Predicted Views:</span>
+              <span class="value">{{ fullAnalysisData.performancePrediction.predictedViews | number }}</span>
+              <span class="growth">+{{ ((fullAnalysisData.performancePrediction.predictedViews /
+                fullAnalysisData.video.views - 1) * 100).toFixed(1) }}%</span>
+            </div>
+            <div class="pred-metric">
+              <span class="label">New Subscribers:</span>
+              <span class="value">{{ fullAnalysisData.performancePrediction.predictedSubscribers | number }}</span>
+            </div>
+            <div class="pred-metric">
+              <span class="label">Estimated Revenue:</span>
+              <span class="value">${{ fullAnalysisData.performancePrediction.predictedRevenue }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Actions -->
+    <div class="full-analysis-modal-actions">
+      <button class="btn-secondary" (click)="closeFullAnalysisModal()">Close Report</button>
+      <button class="btn-primary" (click)="exportAnalysis()">Export PDF Report</button>
+    </div>
+  </div>
+</div>

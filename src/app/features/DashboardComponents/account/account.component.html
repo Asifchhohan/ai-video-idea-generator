@@ -1,0 +1,569 @@
+<!-- Web Version -->
+<div class="profile-header-wrapper" *ngIf="!isMobile">
+  <app-dashboardheader [showFullHeader]="true"></app-dashboardheader>
+</div>
+
+<div class="account-container" style="padding-top: 80px;" *ngIf="!isMobile">
+  <!-- LEFT COLUMN -->
+  <div class="left-column">
+    <!-- Account Information -->
+    <div class="card account-info">
+      <h2>Account Information</h2>
+      <div class="account-details">
+        <div class="detail-row">
+          <span>Email:</span>
+          <strong>{{ user?.email || 'Not set' }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Member since:</span>
+          <strong>{{ user?.createdAt | date:'mediumDate' || 'N/A' }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Last login:</span>
+          <strong>{{ user?.lastLogin | date:'short' || 'N/A' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Current Plan & Billing -->
+    <div class="card billing-info">
+      <h2>Current Plan & Billing</h2>
+      <div class="plan-details">
+        <div class="plan-row">
+          <span>Active Plan:</span>
+          <strong class="plan-name">{{ plan }}</strong>
+        </div>
+        <div class="plan-row">
+          <span>Credits Remaining:</span>
+          <strong>{{ credits }}</strong>
+        </div>
+        <div class="plan-row">
+          <span>Next Billing:</span>
+          <strong>{{ nextBilling }}</strong>
+        </div>
+      </div>
+      <div class="billing-actions">
+        <button class="btn secondary" (click)="manage()">Manage Subscription</button>
+        <button class="btn primary" (click)="goToPricing()">Change Plan</button>
+      </div>
+    </div>
+
+    <!-- Usage Statistics -->
+    <!-- <div class="card usage-stats">
+      <h2>Usage Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span>AI Ideas Generated</span>
+          <strong>{{ usageStats.aiIdeasGenerated }}</strong>
+        </div>
+        <div class="stat-item">
+          <span>Titles Generated</span>
+          <strong>{{ usageStats.titlesGenerated }}</strong>
+        </div>
+        <div class="stat-item">
+          <span>Descriptions Generated</span>
+          <strong>{{ usageStats.descriptionsGenerated }}</strong>
+        </div>
+        <div class="stat-item">
+          <span>Thumbnail Analysis</span>
+          <strong>{{ usageStats.thumbnailAnalysis }}</strong>
+        </div>
+        <div class="stat-item">
+          <span>Searches</span>
+          <strong>{{ usageStats.searches }}</strong>
+        </div>
+      </div>
+    </div> -->
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-column">
+    <!-- Recent Invoices -->
+    <div class="card invoices">
+      <h2>Recent Invoices</h2>
+      <div class="invoice-list">
+        <div class="invoice-item" *ngFor="let invoice of invoices">
+          <div class="invoice-info">
+            <span class="invoice-number">Invoice #{{ invoice.number }}</span>
+            <span class="invoice-date">{{ invoice.date }}</span>
+          </div>
+          <div class="invoice-amount">
+            <strong>${{ invoice.amount }}</strong>
+            <span class="status paid" *ngIf="invoice.status === 'paid'">Paid</span>
+          </div>
+          <div class="invoice-actions">
+            <button class="btn small" (click)="viewInvoice(invoice)">View</button>
+            <button class="btn small secondary" (click)="downloadInvoice(invoice)">Download</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn link">View All Invoices</button>
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="card payment-methods">
+      <h2>Payment Methods</h2>
+      <div class="payment-list">
+        <div class="payment-item" *ngFor="let method of paymentMethods">
+          <div class="card-icon">💳</div>
+          <div class="card-info">
+            <span>**** **** **** {{ method.last4 }}</span>
+            <small>Expires {{ method.expiryMonth }}/{{ method.expiryYear }}</small>
+            <span class="default-badge" *ngIf="method.isDefault">Default</span>
+          </div>
+          <div class="payment-actions">
+            <button class="btn small" (click)="editPaymentMethod(method)">Edit</button>
+            <button class="btn small danger" (click)="deletePaymentMethod(method)" *ngIf="!method.isDefault">Delete</button>
+            <button class="btn small secondary" (click)="setDefaultPaymentMethod(method)" *ngIf="!method.isDefault">Set Default</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn secondary" (click)="addPaymentMethod()">Add Payment Method</button>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="card danger-zone">
+      <h2>Danger Zone</h2>
+      <p class="warning-text">Once you delete your account, there is no going back. Please be certain.</p>
+      <button class="btn danger" (click)="deleteAccount()">Delete Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<app-centered-modal *ngIf="showDeleteModal" (close)="cancelDelete()">
+  <div class="delete-modal-content">
+    <div class="delete-modal-header">
+      <h3>Delete Account</h3>
+      <p class="delete-warning">Are you absolutely sure you want to delete your account? This action cannot be undone.</p>
+    </div>
+    <div class="delete-modal-body">
+      <p>This will permanently delete your account and remove all your data from our servers.</p>
+      <ul class="delete-consequences">
+        <li>All your content and data will be lost</li>
+        <li>You will lose access to all your subscriptions</li>
+        <li>This action cannot be reversed</li>
+      </ul>
+    </div>
+    <div class="delete-modal-actions">
+      <button class="btn cancel-btn" (click)="cancelDelete()">Cancel</button>
+      <button class="btn delete-confirm-btn" (click)="confirmDelete()">Yes, Delete My Account</button>
+    </div>
+  </div>
+</app-centered-modal>
+
+<!-- Mobile Version -->
+ 
+<!-- Invoice View Modal -->
+<app-centered-modal *ngIf="showInvoiceModal" (close)="closeInvoiceModal()">
+  <div class="invoice-modal-content">
+    <div class="invoice-modal-header">
+      <h3>Invoice #{{ selectedInvoice?.number }}</h3>
+      <div class="invoice-date">Date: {{ selectedInvoice?.date }}</div>
+    </div>
+    <div class="invoice-modal-body">
+      <p><strong>Amount:</strong> ${{ selectedInvoice?.amount }}</p>
+      <p><strong>Status:</strong> {{ selectedInvoice?.status }}</p>
+      <div *ngIf="selectedInvoice?.items">
+        <h4>Items</h4>
+        <ul>
+          <li *ngFor="let it of selectedInvoice.items">{{ it.description }} - ${{ it.amount }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="invoice-modal-actions">
+      <button class="btn cancel-btn" (click)="closeInvoiceModal()">Close</button>
+      <button class="btn primary" (click)="downloadInvoice(selectedInvoice)">Download</button>
+    </div>
+  </div>
+</app-centered-modal>
+<app-dashboardheader *ngIf="isMobile"></app-dashboardheader>
+
+<div class="account-mobile" *ngIf="isMobile">
+  <div class="mobile-header">
+    <h1>Account & Billing</h1>
+    <p>Manage your account and subscription</p>
+  </div>
+
+  <div class="mobile-cards">
+    <!-- Account Info Card -->
+    <div class="mobile-card">
+      <h2>Account Information</h2>
+      <div class="mobile-details">
+        <div class="detail-row">
+          <span>Email:</span>
+          <strong>{{ user?.email || 'Not set' }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Member since:</span>
+          <strong>{{ user?.createdAt | date:'mediumDate' || 'N/A' }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Last login:</span>
+          <strong>{{ user?.lastLogin | date:'short' || 'N/A' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Billing Card -->
+    <div class="mobile-card">
+      <h2>Current Plan</h2>
+      <div class="plan-summary">
+        <div class="plan-name">{{ plan }}</div>
+        <div class="credits">Credits: {{ credits }}</div>
+        <div class="billing-date">Next billing: {{ nextBilling }}</div>
+      </div>
+      <div class="mobile-actions">
+        <button class="mobile-btn secondary" (click)="manage()">Manage</button>
+        <button class="mobile-btn primary" (click)="goToPricing()">Change Plan</button>
+      </div>
+    </div>
+
+    <!-- Usage Stats Card -->
+    <!-- <div class="mobile-card">
+      <h2>Usage Statistics</h2>
+      <div class="mobile-stats">
+        <div class="stat-row">
+          <span>AI Ideas:</span>
+          <strong>{{ usageStats.aiIdeasGenerated }}</strong>
+        </div>
+        <div class="stat-row">
+          <span>Titles:</span>
+          <strong>{{ usageStats.titlesGenerated }}</strong>
+        </div>
+        <div class="stat-row">
+          <span>Descriptions:</span>
+          <strong>{{ usageStats.descriptionsGenerated }}</strong>
+        </div>
+        <div class="stat-row">
+          <span>Thumbnails:</span>
+          <strong>{{ usageStats.thumbnailAnalysis }}</strong>
+        </div>
+        <div class="stat-row">
+          <span>Searches:</span>
+          <strong>{{ usageStats.searches }}</strong>
+        </div>
+      </div>
+    </div> -->
+
+    <!-- Invoices Card -->
+    <div class="mobile-card">
+      <h2>Recent Invoices</h2>
+      <div class="mobile-invoices">
+        <div class="invoice-row" *ngFor="let invoice of invoices">
+          <div class="invoice-info">
+            <span>Invoice #{{ invoice.number }} - ${{ invoice.amount }}</span>
+            <span class="status paid" *ngIf="invoice.status === 'paid'">Paid</span>
+          </div>
+          <div class="invoice-actions">
+            <button class="mobile-btn small" (click)="viewInvoice(invoice)">View</button>
+            <button class="mobile-btn small secondary" (click)="downloadInvoice(invoice)">Download</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-btn link">View All</button>
+    </div>
+
+    <!-- Payment Methods Card -->
+    <div class="mobile-card">
+      <h2>Payment Methods</h2>
+      <div class="payment-list" *ngFor="let method of paymentMethods">
+        <div class="payment-row">
+          <div class="payment-info">
+            <span>💳 **** {{ method.last4 }}</span>
+            <small>Expires {{ method.expiryMonth }}/{{ method.expiryYear }}</small>
+            <span class="default-badge" *ngIf="method.isDefault">Default</span>
+          </div>
+          <div class="payment-actions">
+            <button class="mobile-btn small" (click)="editPaymentMethod(method)">Edit</button>
+            <button class="mobile-btn small danger" (click)="deletePaymentMethod(method)" *ngIf="!method.isDefault">Delete</button>
+          </div>
+        </div>
+      </div>
+      <button class="mobile-btn secondary" (click)="addPaymentMethod()">Add Method</button>
+    </div>
+
+    <!-- Danger Zone Card -->
+    <div class="mobile-card danger-zone">
+      <h2>Danger Zone</h2>
+      <p class="warning-text">Once you delete your account, there is no going back. Please be certain.</p>
+      <button class="mobile-btn danger" (click)="deleteAccount()">Delete Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<app-centered-modal *ngIf="showDeleteModal" (close)="cancelDelete()">
+  <div class="delete-modal-content">
+    <div class="delete-modal-header">
+      <h3>Delete Account</h3>
+      <p class="delete-warning">Are you absolutely sure you want to delete your account? This action cannot be undone.</p>
+    </div>
+    <div class="delete-modal-body">
+      <p>This will permanently delete your account and remove all your data from our servers.</p>
+      <ul class="delete-consequences">
+        <li>All your content and data will be lost</li>
+        <li>You will lose access to all your subscriptions</li>
+        <li>This action cannot be reversed</li>
+      </ul>
+    </div>
+    <div class="delete-modal-actions">
+      <button class="btn cancel-btn" (click)="cancelDelete()">Cancel</button>
+      <button class="btn delete-confirm-btn" (click)="confirmDelete()">Yes, Delete My Account</button>
+    </div>
+  </div>
+</app-centered-modal>
+
+<!-- Add Payment Method Modal -->
+<app-centered-modal *ngIf="showAddPaymentModal" (close)="closePaymentModals()">
+  <div class="payment-modal-content">
+    <div class="payment-modal-header">
+      <h3>Add Payment Method</h3>
+    </div>
+    <div class="payment-modal-body">
+      <form class="payment-form">
+        <div class="form-group">
+          <label>Card Number</label>
+          <input type="text" name="cardNumber" [(ngModel)]="newPaymentMethod.cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" (input)="formatCardNumber($event)">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Expiry Month</label>
+            <select name="expiryMonth" [(ngModel)]="newPaymentMethod.expiryMonth">
+              <option value="">MM</option>
+              <option *ngFor="let month of [1,2,3,4,5,6,7,8,9,10,11,12]" [value]="month">{{ month }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Expiry Year</label>
+            <select name="expiryYear" [(ngModel)]="newPaymentMethod.expiryYear">
+              <option value="">YYYY</option>
+              <option *ngFor="let year of getYears()" [value]="year">{{ year }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>CVV</label>
+          <input type="text" name="cvv" [(ngModel)]="newPaymentMethod.cvv" placeholder="123" maxlength="4">
+        </div>
+        <div class="form-group">
+          <label>Cardholder Name</label>
+          <input type="text" name="cardholderName" [(ngModel)]="newPaymentMethod.cardholderName" placeholder="John Doe">
+        </div>
+      </form>
+    </div>
+    <div class="payment-modal-actions">
+      <button class="btn cancel-btn" (click)="closePaymentModals()">Cancel</button>
+      <button class="btn primary" (click)="savePaymentMethod()" [disabled]="!isPaymentFormValid()">Add Payment Method</button>
+    </div>
+  </div>
+</app-centered-modal>
+
+<!-- Edit Payment Method Modal -->
+<app-centered-modal *ngIf="showEditPaymentModal" (close)="closePaymentModals()">
+  <div class="payment-modal-content">
+    <div class="payment-modal-header">
+      <h3>Edit Payment Method</h3>
+    </div>
+    <div class="payment-modal-body">
+      <form class="payment-form">
+        <div class="form-group">
+          <label>Card Number</label>
+          <input type="text" [(ngModel)]="newPaymentMethod.cardNumber" readonly>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Expiry Month</label>
+            <select [(ngModel)]="newPaymentMethod.expiryMonth">
+              <option value="">MM</option>
+              <option *ngFor="let month of [1,2,3,4,5,6,7,8,9,10,11,12]" [value]="month">{{ month }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Expiry Year</label>
+            <select [(ngModel)]="newPaymentMethod.expiryYear">
+              <option value="">YYYY</option>
+              <option *ngFor="let year of getYears()" [value]="year">{{ year }}</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="payment-modal-actions">
+      <button class="btn cancel-btn" (click)="closePaymentModals()">Cancel</button>
+      <button class="btn primary" (click)="savePaymentMethod()" [disabled]="!isExpiryValid()">Update Payment Method</button>
+    </div>
+  </div>
+</app-centered-modal>
+
+<!-- Delete Payment Method Modal -->
+<app-centered-modal *ngIf="showDeletePaymentModal" (close)="cancelDeletePaymentMethod()">
+  <div class="delete-modal-content">
+    <div class="delete-modal-header">
+      <h3>Delete Payment Method</h3>
+      <p class="delete-warning">Are you sure you want to delete this payment method?</p>
+    </div>
+    <div class="delete-modal-body">
+      <p>This will permanently remove the payment method ending in **** {{ paymentMethodToDelete?.last4 }} from your account.</p>
+      <ul class="delete-consequences">
+        <li>You won't be able to use this card for future payments</li>
+        <li>This action cannot be undone</li>
+      </ul>
+    </div>
+    <div class="delete-modal-actions">
+      <button class="btn cancel-btn" (click)="cancelDeletePaymentMethod()">Cancel</button>
+      <button class="btn delete-confirm-btn" (click)="confirmDeletePaymentMethod()">Yes, Delete Payment Method</button>
+    </div>
+  </div>
+</app-centered-modal>
+
+<!-- Manage Subscription Modal -->
+<app-centered-modal *ngIf="showManageSubscriptionModal" (close)="closeManageSubscriptionModal()">
+  <div class="subscription-modal-content">
+    <div class="subscription-modal-header">
+      <h3>Manage Subscription</h3>
+      <p class="subscription-status">Current Plan: <strong>{{ plan }}</strong></p>
+    </div>
+    <div class="subscription-modal-body">
+      <div class="subscription-details">
+        <div class="detail-section">
+          <h4>Subscription Details</h4>
+          <div class="detail-item">
+            <span>Plan:</span>
+            <strong>{{ plan }}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Credits Remaining:</span>
+            <strong>{{ credits }}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Next Billing:</span>
+            <strong>{{ nextBilling }}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Status:</span>
+            <strong class="status-active">Active</strong>
+          </div>
+        </div>
+
+        <div class="action-section">
+          <h4>Subscription Actions</h4>
+          <div class="action-buttons">
+            <button class="btn secondary full-width" (click)="pauseSubscription()">
+              <i class="fas fa-pause"></i> Pause Subscription
+            </button>
+            <button class="btn secondary full-width" (click)="resumeSubscription()">
+              <i class="fas fa-play"></i> Resume Subscription
+            </button>
+            <button class="btn secondary full-width" (click)="changeBillingCycle()">
+              <i class="fas fa-calendar-alt"></i> Change Billing Cycle
+            </button>
+            <button class="btn secondary full-width" (click)="updatePaymentMethod()">
+              <i class="fas fa-credit-card"></i> Update Payment Method
+            </button>
+          </div>
+        </div>
+
+        <div class="danger-section">
+          <h4>Danger Zone</h4>
+          <p class="warning-text">Canceling your subscription will end your access to premium features.</p>
+          <button class="btn danger full-width" (click)="cancelSubscription()">
+            <i class="fas fa-times"></i> Cancel Subscription
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="subscription-modal-actions">
+      <button class="btn cancel-btn" (click)="closeManageSubscriptionModal()">Close</button>
+    </div>
+  </div>
+</app-centered-modal>
+
+<!-- Pause Subscription Confirmation Modal -->
+<app-centered-modal *ngIf="showPauseSubscriptionModal" (close)="cancelPauseSubscription()">
+  <div class="pause-modal-content">
+    <div class="pause-modal-header">
+      <h3>Pause Subscription</h3>
+      <p class="pause-warning">Are you sure you want to pause your subscription?</p>
+    </div>
+    <div class="pause-modal-body">
+      <p>You can resume your subscription anytime from the subscription management menu.</p>
+    </div>
+    <div class="pause-modal-actions">
+      <button class="btn cancel-btn" (click)="cancelPauseSubscription()">Cancel</button>
+      <button class="btn primary" (click)="confirmPauseSubscription()">Yes, Pause Subscription</button>
+    </div>
+  </div>
+</app-centered-modal>
+
+<!-- Change Billing Cycle Modal -->
+<app-centered-modal *ngIf="showChangeBillingCycleModal" (close)="cancelChangeBillingCycle()">
+  <div class="billing-cycle-modal-content">
+    <div class="billing-cycle-modal-header">
+      <h3>Change Billing Cycle</h3>
+      <p class="billing-cycle-info">Select your preferred billing frequency. Changes will take effect on your next billing cycle.</p>
+    </div>
+    <div class="billing-cycle-modal-body">
+      <div class="billing-options">
+        <div class="billing-option" 
+             [class.selected]="selectedBillingCycle === 'monthly'"
+             (click)="selectedBillingCycle = 'monthly'">
+          <div class="option-radio">
+            <input type="radio" 
+                   [value]="'monthly'" 
+                   [(ngModel)]="selectedBillingCycle" 
+                   id="monthly">
+            <label for="monthly"></label>
+          </div>
+          <div class="option-content">
+            <h4>Monthly</h4>
+            <p>Billed every month</p>
+            <div class="option-price">$19.99/month</div>
+          </div>
+        </div>
+
+        <div class="billing-option" 
+             [class.selected]="selectedBillingCycle === 'quarterly'"
+             (click)="selectedBillingCycle = 'quarterly'">
+          <div class="option-radio">
+            <input type="radio" 
+                   [value]="'quarterly'" 
+                   [(ngModel)]="selectedBillingCycle" 
+                   id="quarterly">
+            <label for="quarterly"></label>
+          </div>
+          <div class="option-content">
+            <h4>Quarterly</h4>
+            <p>Billed every 3 months</p>
+            <div class="option-price">$54.99/quarter</div>
+            <div class="option-savings">Save 8%</div>
+          </div>
+        </div>
+
+        <div class="billing-option" 
+             [class.selected]="selectedBillingCycle === 'yearly'"
+             (click)="selectedBillingCycle = 'yearly'">
+          <div class="option-radio">
+            <input type="radio" 
+                   [value]="'yearly'" 
+                   [(ngModel)]="selectedBillingCycle" 
+                   id="yearly">
+            <label for="yearly"></label>
+          </div>
+          <div class="option-content">
+            <h4>Yearly</h4>
+            <p>Billed once per year</p>
+            <div class="option-price">$199.99/year</div>
+            <div class="option-savings">Save 17%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="billing-cycle-modal-actions">
+      <button class="btn cancel-btn" (click)="cancelChangeBillingCycle()">Cancel</button>
+      <button class="btn primary" (click)="confirmChangeBillingCycle()">Change Billing Cycle</button>
+    </div>
+  </div>
+</app-centered-modal>
+
+<app-mobile-footer *ngIf="isMobile"></app-mobile-footer>

@@ -1,0 +1,990 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: var(--bg-black);
+}
+
+.profile-header-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 10001;
+}
+
+.account-container {
+  display: grid;
+  grid-template-columns: 2.5fr 1.3fr;
+  gap: 24px;
+  padding: 24px;
+  background: #0b0d12;
+  min-height: 100vh;
+  color: #fff;
+}
+
+/* Columns */
+.left-column,
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Card */
+.card {
+  background: radial-gradient(circle at top, #1c1f2a, #0f1118);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.6);
+}
+
+.card h2 {
+  margin-bottom: 16px;
+  color: #fff;
+}
+
+/* Account Info */
+.account-details,
+.plan-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-row,
+.plan-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail-row span,
+.plan-row span {
+  opacity: 0.8;
+  font-size: 14px;
+}
+
+.detail-row strong,
+.plan-row strong {
+  font-weight: 500;
+}
+
+.plan-name {
+  color: #6f63ff;
+  font-size: 18px;
+}
+
+/* Buttons */
+.btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  background: #6f63ff;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn:hover {
+  background: #5a52d5;
+}
+
+.btn.secondary {
+  background: transparent;
+  border: 1px solid #6f63ff;
+  color: #6f63ff;
+}
+
+.btn.secondary:hover {
+  background: #6f63ff;
+  color: white;
+}
+
+.btn.primary {
+  background: linear-gradient(90deg, #3b82f6, #6366f1);
+}
+
+.btn.link {
+  background: transparent;
+  border: none;
+  color: #4aa3ff;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.btn.small {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.billing-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Usage Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.stat-item {
+  background: #141722;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.stat-item span {
+  display: block;
+  font-size: 13px;
+  opacity: 0.8;
+  margin-bottom: 8px;
+}
+
+.stat-item strong {
+  font-size: 22px;
+  color: #6f63ff;
+}
+
+/* Invoices */
+.invoice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.invoice-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #141722;
+  border-radius: 8px;
+}
+
+.invoice-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.invoice-number {
+  font-weight: 500;
+}
+
+.invoice-date {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.invoice-amount {
+  text-align: right;
+}
+
+.status {
+  display: block;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+
+.status.paid {
+  background: #10b981;
+  color: white;
+}
+
+.invoice-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Payment Methods */
+.payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.payment-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #141722;
+  border-radius: 8px;
+}
+
+.card-icon {
+  font-size: 24px;
+}
+
+.card-info {
+  flex: 1;
+}
+
+.card-info span {
+  display: block;
+}
+
+.card-info small {
+  opacity: 0.7;
+}
+
+/* Danger Zone */
+.danger-zone {
+  border: 1px solid #dc2626;
+  background: linear-gradient(135deg, #1c1f2a, #2d1b1b);
+}
+
+.danger-zone h2 {
+  color: #ef4444;
+}
+
+.warning-text {
+  color: #f87171;
+  font-size: 14px;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.btn.danger {
+  background: #dc2626;
+  color: white;
+}
+
+.btn.danger:hover {
+  background: #b91c1c;
+}
+
+.mobile-btn.danger {
+  background: #dc2626;
+  color: white;
+}
+
+.mobile-btn.danger:hover {
+  background: #b91c1c;
+}
+
+/* Delete Modal */
+.delete-modal-content {
+  max-width: 500px;
+  padding: 0;
+}
+
+.delete-modal-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.delete-modal-header h3 {
+  color: #ef4444;
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.delete-warning {
+  color: #f87171;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.delete-modal-body {
+  margin-bottom: 24px;
+}
+
+.delete-modal-body p {
+  color: #d1d5db;
+  margin-bottom: 16px;
+}
+
+.delete-consequences {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.delete-consequences li {
+  color: #9ca3af;
+  margin-bottom: 8px;
+  padding-left: 16px;
+  position: relative;
+}
+
+.delete-consequences li:before {
+  content: "⚠️";
+  position: absolute;
+  left: 0;
+}
+
+.delete-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.cancel-btn {
+  background: transparent !important;
+  border: 1px solid #6b7280 !important;
+  color: #d1d5db !important;
+}
+
+.cancel-btn:hover {
+  background: #374151 !important;
+}
+
+.delete-confirm-btn {
+  background: #dc2626 !important;
+  color: white !important;
+}
+
+.delete-confirm-btn:hover {
+  background: #b91c1c !important;
+}
+
+/* Mobile Styles */
+.account-mobile {
+  padding: 18px;
+  background: linear-gradient(180deg, #070707, #0f0f0f);
+  min-height: 100vh;
+  color: #fff;
+}
+
+.mobile-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.mobile-header h1 {
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+
+.mobile-header p {
+  color: #bfc8d6;
+  font-size: 14px;
+  margin: 0;
+}
+
+.mobile-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mobile-card {
+  background: linear-gradient(180deg, #0f1724, #08121a);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(2,6,23,0.6);
+}
+
+.mobile-card h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.mobile-details,
+.mobile-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-row,
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail-row span,
+.stat-row span {
+  opacity: 0.8;
+  font-size: 14px;
+}
+
+.detail-row strong,
+.stat-row strong {
+  font-weight: 500;
+}
+
+.plan-summary {
+  margin-bottom: 16px;
+}
+
+.plan-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #6f63ff;
+  margin-bottom: 8px;
+}
+
+.credits,
+.billing-date {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.mobile-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.mobile-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mobile-btn.secondary {
+  background: transparent;
+  border: 1px solid #6f63ff;
+  color: #6f63ff;
+}
+
+.mobile-btn.primary {
+  background: linear-gradient(90deg, #3b82f6, #6366f1);
+  color: white;
+}
+
+.mobile-btn.link {
+  background: transparent;
+  border: none;
+  color: #4aa3ff;
+  text-decoration: underline;
+  text-align: center;
+}
+
+.mobile-btn.small {
+  flex: none;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.mobile-invoices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.invoice-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #1e293b;
+}
+
+.invoice-row:last-child {
+  border-bottom: none;
+}
+
+.invoice-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.payment-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #1e293b;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .account-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Payment Methods Additional Styles */
+.payment-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.default-badge {
+  background: #10b981;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  margin-top: 4px;
+  display: inline-block;
+}
+
+.btn.danger {
+  background: #dc2626;
+  border: 1px solid #dc2626;
+}
+
+.btn.danger:hover {
+  background: #b91c1c;
+}
+
+/* Payment Modal Styles */
+.payment-modal-content {
+  max-width: 500px;
+  width: 100%;
+}
+
+.payment-modal-header {
+  margin-bottom: 20px;
+}
+
+.payment-modal-header h3 {
+  color: #fff;
+  font-size: 24px;
+  margin: 0;
+}
+
+.payment-modal-body {
+  margin-bottom: 30px;
+}
+
+.payment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  color: #e2e8f0;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #374151;
+  background: #1e293b;
+  color: #fff;
+  font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.payment-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover {
+  transform: none;
+}
+
+/* Mobile Payment Styles */
+.payment-info {
+  flex: 1;
+}
+
+.payment-info small {
+  display: block;
+  opacity: 0.7;
+  font-size: 12px;
+}
+
+.mobile .payment-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-btn.danger {
+  background: #dc2626;
+  color: white;
+  border: 1px solid #dc2626;
+}
+
+.mobile-btn.danger:hover {
+  background: #b91c1c;
+}
+
+/* Subscription Management Modal */
+.subscription-modal-content {
+  max-width: 600px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.subscription-modal-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.subscription-modal-header h3 {
+  color: #fff;
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.subscription-status {
+  color: #e2e8f0;
+  font-size: 16px;
+  margin: 0;
+}
+
+.subscription-modal-body {
+  margin-bottom: 30px;
+}
+
+.subscription-details {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.detail-section,
+.action-section,
+.danger-section {
+  background: #1e293b;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.detail-section h4,
+.action-section h4,
+.danger-section h4 {
+  color: #fff;
+  margin-bottom: 16px;
+  font-size: 18px;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #374151;
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-item span {
+  color: #9ca3af;
+}
+
+.detail-item strong {
+  color: #fff;
+}
+
+.status-active {
+  color: #10b981 !important;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.full-width {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.full-width i {
+  font-size: 14px;
+}
+
+.danger-section {
+  border: 1px solid #dc2626;
+  background: linear-gradient(135deg, #1e293b, #2d1b1b);
+}
+
+.danger-section h4 {
+  color: #ef4444;
+}
+
+.danger-section .warning-text {
+  color: #f87171;
+  font-size: 14px;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.subscription-modal-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.subscription-modal-actions .btn {
+  min-width: 120px;
+}
+
+/* Responsive adjustments for subscription modal */
+@media (max-width: 640px) {
+  .subscription-modal-content {
+    margin: 10px;
+    max-height: 90vh;
+  }
+
+  .detail-section,
+  .action-section,
+  .danger-section {
+    padding: 16px;
+  }
+
+  .detail-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+/* Pause Subscription Modal */
+.pause-modal-content {
+  max-width: 400px;
+  width: 100%;
+}
+
+.pause-modal-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.pause-modal-header h3 {
+  color: #fff;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.pause-warning {
+  color: #f59e0b;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.pause-modal-body {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.pause-modal-body p {
+  color: #d1d5db;
+  margin: 0;
+}
+
+.pause-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.pause-modal-actions .btn {
+  min-width: 120px;
+}
+
+/* Change Billing Cycle Modal */
+.billing-cycle-modal-content {
+  max-width: 500px;
+  width: 100%;
+}
+
+.billing-cycle-modal-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.billing-cycle-modal-header h3 {
+  color: #fff;
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.billing-cycle-info {
+  color: #d1d5db;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.billing-cycle-modal-body {
+  margin-bottom: 30px;
+}
+
+.billing-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.billing-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border: 2px solid #374151;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #1e293b;
+}
+
+.billing-option:hover {
+  border-color: #6366f1;
+  background: #2d3748;
+}
+
+.billing-option.selected {
+  border-color: #6366f1;
+  background: #312e81;
+}
+
+.option-radio {
+  position: relative;
+}
+
+.option-radio input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option-radio label {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #6b7280;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.option-radio input[type="radio"]:checked + label {
+  border-color: #6366f1;
+  background: #6366f1;
+}
+
+.option-radio input[type="radio"]:checked + label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+}
+
+.option-content {
+  flex: 1;
+}
+
+.option-content h4 {
+  color: #fff;
+  margin: 0 0 4px 0;
+  font-size: 18px;
+}
+
+.option-content p {
+  color: #9ca3af;
+  margin: 0 0 8px 0;
+  font-size: 14px;
+}
+
+.option-price {
+  color: #10b981;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.option-savings {
+  color: #f59e0b;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+.billing-cycle-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.billing-cycle-modal-actions .btn {
+  min-width: 140px;
+}
+
+/* Responsive adjustments for billing cycle modal */
+@media (max-width: 640px) {
+  .billing-cycle-modal-content {
+    margin: 10px;
+  }
+
+  .billing-options {
+    gap: 12px;
+  }
+
+  .billing-option {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .option-content h4 {
+    font-size: 16px;
+  }
+}
+
+/* Invoice modal styles */
+.invoice-modal-content {
+  padding: 20px;
+  max-width: 700px;
+}
+.invoice-modal-header h3 {
+  margin: 0 0 8px 0;
+}
+.invoice-modal-body {
+  margin-top: 12px;
+  color: #e6eef8;
+}
+.invoice-modal-body ul {
+  margin: 8px 0 0 16px;
+}
+.invoice-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

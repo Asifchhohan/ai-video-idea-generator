@@ -1,0 +1,379 @@
+<!-- Desktop / Web view (unchanged) -->
+<!-- Desktop / Web view (unchanged) -->
+<div *ngIf="!isMobile">
+  <div class="keywords-wrapper">
+    <app-dashboardsidebar class="sidebar"></app-dashboardsidebar>
+
+    <div class="keywords-container">
+      <h1>Keywords</h1>
+
+      <div class="search-row">
+        <input type="text" placeholder="Search keywords" [(ngModel)]="searchQuery" (keydown.enter)="applySearch()" />
+        <button class="search-btn" (click)="applySearch()"><i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+
+      <div class="credits-info">
+        <span class="credits-display">Credits: {{ userCredits }}</span>
+        <span class="cost-display">Cost per search: {{ searchCreditsCost }} credits</span>
+      </div>
+
+      <div class="tabs-row">
+        <button class="tab" [class.active]="activeTab === 'overview'" (click)="setTab('overview')">Overview</button>
+        <button class="tab" [class.active]="activeTab === 'opportunity'" (click)="setTab('opportunity')">Top keyword opportunities</button>
+        <button class="tab" [class.active]="activeTab === 'search'" (click)="setTab('search')">Top search terms for your channel</button>
+        <button class="tab" [class.active]="activeTab === 'rising'" (click)="setTab('rising')">Rising keywords</button>
+      </div>
+
+      <div class="content-row">
+        <div class="panel left-panel" *ngIf="showOpportunityPanel()">
+          <div class="panel-header">
+            <h2>Top keyword opportunities</h2>
+            <div class="actions">
+              <button type="button" class="manage-btn" (click)="toggleManageModal('opportunity')">Manage</button>
+              <button class="download-btn" (click)="downloadVisibleCSV('opportunity')" title="Download visible keywords"><i class="fa-solid fa-download"></i></button>
+              <select [(ngModel)]="volumeFilterByCategory['opportunity']" class="filter-select">
+                <option value="all">All Volume</option>
+                <option value="0-1k">0 - 1k</option>
+                <option value="1k-10k">1k - 10k</option>
+                <option value="10k-100k">10k - 100k</option>
+                <option value="100k+">100k+</option>
+              </select>
+              <select [(ngModel)]="overallFilterByCategory['opportunity']" class="filter-select">
+                <option value="all">Overall: All</option>
+                <option value="low">Low</option>
+                <option value="mid">Mid</option>
+                <option value="high">High</option>
+              </select>
+              <div class="header-controls">
+                <input type="checkbox" [checked]="selectAllByCategory['opportunity']" (change)="toggleSelectAll('opportunity')" title="Select all visible" />
+                <button class="header-copy" *ngIf="selectAllByCategory['opportunity']" (click)="copySelectedByCategory('opportunity')">Copy Selected</button>
+              </div>
+            </div>
+          </div>
+
+          <table *ngIf="visibleForCategory('opportunity') && visibleForCategory('opportunity').length">
+            <thead>
+              <tr>
+                <th><input type="checkbox" [checked]="selectAllByCategory['opportunity']" (change)="toggleSelectAll('opportunity')" /></th>
+                <th>Keyword</th>
+                <th>Search volume <i class="fa-solid fa-chevron-down"></i></th>
+                <th>Overall <i class="fa-solid fa-chevron-down"></i></th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let k of visibleForCategory('opportunity') | slice:0:12">
+                <td><input type="checkbox" [(ngModel)]="k.checked" (change)="toggleCheck(k)" /></td>
+                <td>{{ k.term }}</td>
+                <td>{{ k.volume ? (k.volume | number) : '-' }}</td>
+                <td><span class="score" [ngClass]="{ high: k.overall && k.overall > 50, medium: k.overall && k.overall <=50 }">{{ k.overall || '-' }}</span></td>
+                <td>
+                  <button class="icon-btn" (click)="toggleFavorite(k)" [class.favorited]="k.favorite" [attr.aria-pressed]="k.favorite"><i [class]="k.favorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+                  <button class="icon-btn" (click)="copySingle(k)" title="Copy term"><i class="fa-regular fa-copy"></i></button>
+                  <button class="copy-overlay" *ngIf="k.checked && !k.copied" (click)="copyAndHide(k)">Copy</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel right-panel" *ngIf="showSearchPanel()">
+          <div class="panel-header">
+            <h2>Top search terms for your channel</h2>
+            <div class="actions">
+              <button type="button" class="manage-btn" (click)="toggleManageModal('search')" (keydown.enter)="toggleManageModal('search')" role="button" tabindex="0">Manage</button>
+              <button class="download-btn" (click)="downloadVisibleCSV('search')"><i class="fa-solid fa-download"></i></button>
+              <select [(ngModel)]="volumeFilterByCategory['search']" class="filter-select">
+                <option value="all">All Volume</option>
+                <option value="0-1k">0 - 1k</option>
+                <option value="1k-10k">1k - 10k</option>
+                <option value="10k-100k">10k - 100k</option>
+                <option value="100k+">100k+</option>
+              </select>
+              <select [(ngModel)]="overallFilterByCategory['search']" class="filter-select">
+                <option value="all">Overall: All</option>
+                <option value="low">Low</option>
+                <option value="mid">Mid</option>
+                <option value="high">High</option>
+              </select>
+              <div class="header-controls">
+                <input type="checkbox" [checked]="selectAllByCategory['search']" (change)="toggleSelectAll('search')" title="Select all visible" />
+                <button class="header-copy" *ngIf="selectAllByCategory['search']" (click)="copySelectedByCategory('search')">Copy Selected</button>
+                <button class="download-btn" (click)="downloadVisibleCSV('search')"><i class="fa-solid fa-download"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <table *ngIf="visibleForCategory('search') && visibleForCategory('search').length">
+            <thead>
+              <tr>
+                <th><input type="checkbox" [checked]="selectAllByCategory['search']" (change)="toggleSelectAll('search')" /></th>
+                <th>Keyword</th>
+                <th>Views <i class="fa-solid fa-chevron-down"></i></th>
+                <th>Watch time <i class="fa-solid fa-chevron-down"></i></th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let k of visibleForCategory('search') | slice:0:12">
+                <td><input type="checkbox" [(ngModel)]="k.checked" (change)="toggleCheck(k)" /></td>
+                <td>{{ k.term }}</td>
+                <td>{{ k.views ? (k.views | number) : '0' }}</td>
+                <td>{{ k.volume ? (k.volume | number) : '-' }}</td>
+                <td>
+                  <button class="icon-btn" (click)="toggleFavorite(k)" [class.favorited]="k.favorite"><i [class]="k.favorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+                  <button class="icon-btn" (click)="copySingle(k)"><i class="fa-regular fa-copy"></i></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <button class="view-all-btn" (click)="toggleManageModal('search')">View all search terms</button>
+        </div>
+      </div>
+
+      <div class="rising-keywords-container" *ngIf="showRisingPanel()">
+        <div class="panel-header">
+          <h2>Rising keywords</h2>
+          <div class="actions">
+            <button type="button" class="manage-btn" (click)="toggleManageModal('rising')" (keydown.enter)="toggleManageModal('rising')" role="button" tabindex="0">Manage</button>
+            <button class="download-btn" (click)="downloadVisibleCSV('rising')"><i class="fa-solid fa-download"></i></button>
+            <select [(ngModel)]="volumeFilterByCategory['rising']" class="filter-select">
+              <option value="all">All Volume</option>
+              <option value="0-1k">0 - 1k</option>
+              <option value="1k-10k">1k - 10k</option>
+              <option value="10k-100k">10k - 100k</option>
+              <option value="100k+">100k+</option>
+            </select>
+            <select [(ngModel)]="overallFilterByCategory['rising']" class="filter-select">
+              <option value="all">Overall: All</option>
+              <option value="low">Low</option>
+              <option value="mid">Mid</option>
+              <option value="high">High</option>
+            </select>
+            <div class="header-controls">
+              <input type="checkbox" [checked]="selectAllByCategory['rising']" (change)="toggleSelectAll('rising')" title="Select all visible" />
+              <button class="header-copy" *ngIf="selectAllByCategory['rising']" (click)="copySelectedByCategory('rising')">Copy Selected</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="time-filters">
+          <button class="filter" [class.active]="timeFilter === 'today'" (click)="timeFilter='today'">Today</button>
+          <button class="filter" [class.active]="timeFilter === 'week'" (click)="timeFilter='week'">This week</button>
+          <button class="filter" [class.active]="timeFilter === 'month'" (click)="timeFilter='month'">This month</button>
+          <select class="filter-select" [(ngModel)]="languageFilterByCategory['rising']">
+            <option value="all">All languages</option>
+            <option value="English">English</option>
+            <option value="Turkish">Turkish</option>
+            <option value="Urdu">Urdu</option>
+          </select>
+        </div>
+
+        <div class="topic-dropdown">
+          <select class="filter-select" [(ngModel)]="topicFilterByCategory['rising']">
+            <option value="all">Topic: All</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Gaming">Gaming</option>
+            <option value="News">News</option>
+            <option value="How-to">How-to</option>
+          </select>
+        </div>
+
+        <table *ngIf="visibleForCategory('rising') && visibleForCategory('rising').length">
+          <thead>
+            <tr>
+              <th><input type="checkbox" [checked]="selectAllByCategory['rising']" (change)="toggleSelectAll('rising')" /></th>
+              <th>Keyword</th>
+              <th>Search volume <i class="fa-solid fa-chevron-down"></i></th>
+              <th>Volume change <i class="fa-solid fa-chevron-down"></i></th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let k of visibleForCategory('rising') | slice:0:12">
+              <td><input type="checkbox" [(ngModel)]="k.checked" (change)="toggleCheck(k)" /></td>
+              <td>{{ k.term }}</td>
+              <td>{{ k.volume || '-' }}</td>
+              <td class="green-text">{{ k.changePercent || '' }}</td>
+              <td>
+                <button class="icon-btn" (click)="toggleFavorite(k)" [class.favorited]="k.favorite"><i [class]="k.favorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+                <button class="icon-btn" (click)="copySingle(k)"><i class="fa-regular fa-copy"></i></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="boost-card">
+          <p>Get access to more trending keywords</p>
+          <button class="boost-btn">🔓 Unlock With Boost</button>
+        </div>
+      </div>
+
+      <!-- Manage Modal (render here so it's outside the main content and overlays correctly) -->
+      <div #manageModal class="manage-modal" *ngIf="manageModalOpen" (click)="closeManageModal()" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle" style="position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.75);z-index:2147483647;padding:24px;pointer-events:auto;">
+        <div #manageModalRef class="manage-panel" (click)="$event.stopPropagation()" tabindex="-1" style="width:520px;max-width:calc(100% - 48px);max-height:80vh;overflow:hidden;background:linear-gradient(135deg,#0f0f14,#14141b);border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+          <div class="manage-header">
+            <h3 id="manageModalTitle">Manage Keywords - {{ manageCategory | titlecase }}</h3>
+            <button class="modal-close" aria-label="Close" (click)="closeManageModal()"><i class="fa-solid fa-times"></i></button>
+          </div>
+          <div class="manage-body">
+            <div class="add-row">
+              <input #manageInput type="text" placeholder="Add keyword..." [(ngModel)]="newKeywordText" (keydown.enter)="addKeyword()" />
+              <button class="comp-btn primary" (click)="addKeyword()">Add</button>
+            </div>
+            <div class="manage-list">
+              <div class="manage-item" *ngFor="let k of managedKeywords">
+                <div class="manage-name">{{ k.term }}</div>
+                <div class="manage-meta">{{ formatVolume(k) }} <span *ngIf="overallLabel(k)">• {{ overallLabel(k) }}</span></div>
+                <div class="manage-actions">
+                  <button class="comp-btn" (click)="removeKeyword(k)">Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" *ngIf="showToast">{{ toastMessage }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Processing Bar -->
+<app-processing-bar [isProcessing]="isProcessing" message="Searching keywords..."></app-processing-bar>
+
+<!-- Mobile view: stacked, mobile-friendly layout (behavior identical) -->
+ <app-dashboardheader *ngIf="isMobile"></app-dashboardheader>
+<div *ngIf="isMobile" class="keywords-mobile">
+  <header class="mobile-header">
+    <h2>Keywords</h2>
+    <div class="mobile-actions">
+      <button class="icon-btn" title="Download all" (click)="downloadVisibleCSV()"><i class="fa-solid fa-download"></i></button>
+    </div>
+  </header>
+
+  <div class="mobile-search">
+    <input type="text" placeholder="Search keywords" [(ngModel)]="searchQuery" (keydown.enter)="applySearch()" />
+    <button class="search-btn" (click)="applySearch()"><i class="fa-solid fa-arrow-right"></i></button>
+  </div>
+
+  <div class="mobile-credits-info">
+    <span class="credits-display">Credits: {{ userCredits }}</span>
+    <span class="cost-display">Cost: {{ searchCreditsCost }} credits/search</span>
+  </div>
+
+  <nav class="mobile-tabs">
+    <button class="tab" [class.active]="activeTab === 'overview'" (click)="setTab('overview')">Overview</button>
+    <button class="tab" [class.active]="activeTab === 'opportunity'" (click)="setTab('opportunity')">Opportunities</button>
+    <button class="tab" [class.active]="activeTab === 'search'" (click)="setTab('search')">Search</button>
+    <button class="tab" [class.active]="activeTab === 'rising'" (click)="setTab('rising')">Rising</button>
+  </nav>
+
+  <main class="mobile-panels">
+    <section class="mobile-panel" *ngIf="showOpportunityPanel()">
+      <div class="panel-header">
+        <h3>Top keyword opportunities</h3>
+        <div class="actions">
+          <button class="manage-btn" (click)="toggleManageModal('opportunity')">Manage</button>
+          <div class="header-controls">
+            <input type="checkbox" [checked]="selectAllByCategory['opportunity']" (change)="toggleSelectAll('opportunity')" />
+            <button class="header-copy" *ngIf="selectAllByCategory['opportunity']" (click)="copySelectedByCategory('opportunity')">Copy Selected</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-list">
+        <div class="mobile-item" *ngFor="let k of visibleForCategory('opportunity') | slice:0:50">
+          <label class="mobile-check"><input type="checkbox" [(ngModel)]="k.checked" (change)="toggleCheck(k)" /></label>
+          <div class="mobile-body">
+            <div class="term">{{ k.term }}</div>
+            <div class="meta">Vol: {{ k.volume ? (k.volume | number) : '-' }} • <span class="score" [ngClass]="{ high: k.overall && k.overall > 50, medium: k.overall && k.overall <=50 }">{{ k.overall || '-' }}</span></div>
+          </div>
+          <div class="mobile-actions">
+            <button class="icon-btn" (click)="toggleFavorite(k)" [class.favorited]="k.favorite"><i [class]="k.favorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+            <button class="icon-btn" (click)="copySingle(k)"><i class="fa-regular fa-copy"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mobile-panel" *ngIf="showSearchPanel()">
+      <div class="panel-header">
+        <h3>Top search terms</h3>
+        <button class="manage-btn" (click)="toggleManageModal('search')">Manage</button>
+      </div>
+      <div class="mobile-list">
+        <div class="mobile-item" *ngFor="let k of visibleForCategory('search') | slice:0:50">
+          <label class="mobile-check"><input type="checkbox" [(ngModel)]="k.checked" (change)="toggleCheck(k)" /></label>
+          <div class="mobile-body">
+            <div class="term">{{ k.term }}</div>
+            <div class="meta">Views: {{ k.views ? (k.views | number) : '0' }}</div>
+          </div>
+          <div class="mobile-actions">
+            <button class="icon-btn" (click)="toggleFavorite(k)" [class.favorited]="k.favorite"><i [class]="k.favorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+            <button class="icon-btn" (click)="copySingle(k)"><i class="fa-regular fa-copy"></i></button>
+          </div>
+        </div>
+      </div>
+      <button class="view-all-btn" (click)="toggleManageModal('search')">View all search terms</button>
+    </section>
+
+    <section class="mobile-panel" *ngIf="showRisingPanel()">
+      <div class="panel-header">
+        <h3>Rising keywords</h3>
+        <div class="actions">
+          <button class="manage-btn" (click)="toggleManageModal('rising')">Manage</button>
+        </div>
+      </div>
+      <div class="time-filters">
+        <button class="filter" [class.active]="timeFilter === 'today'" (click)="timeFilter='today'">Today</button>
+        <button class="filter" [class.active]="timeFilter === 'week'" (click)="timeFilter='week'">This week</button>
+        <button class="filter" [class.active]="timeFilter === 'month'" (click)="timeFilter='month'">This month</button>
+      </div>
+      <div class="mobile-list">
+        <div class="mobile-item" *ngFor="let k of visibleForCategory('rising') | slice:0:50">
+          <label class="mobile-check"><input type="checkbox" [(ngModel)]="k.checked" (change)="toggleCheck(k)" /></label>
+          <div class="mobile-body">
+            <div class="term">{{ k.term }}</div>
+            <div class="meta">Vol: {{ k.volume || '-' }} • {{ k.changePercent || '' }}</div>
+          </div>
+          <div class="mobile-actions">
+            <button class="icon-btn" (click)="toggleFavorite(k)" [class.favorited]="k.favorite"><i [class]="k.favorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+            <button class="icon-btn" (click)="copySingle(k)"><i class="fa-regular fa-copy"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Manage Modal (same behavior as desktop modal) -->
+    <div #manageModal class="manage-modal" *ngIf="manageModalOpen" (click)="closeManageModal()" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle" style="position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.75);z-index:2147483647;padding:16px;">
+      <div #manageModalRef class="manage-panel" (click)="$event.stopPropagation()" tabindex="-1" style="width:92%;max-width:520px;max-height:80vh;overflow:hidden;">
+        <div class="manage-header">
+          <h3 id="manageModalTitle">Manage Keywords - {{ manageCategory | titlecase }}</h3>
+          <button class="modal-close" aria-label="Close" (click)="closeManageModal()"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <div class="manage-body">
+          <div class="add-row">
+            <input #manageInput type="text" placeholder="Add keyword..." [(ngModel)]="newKeywordText" (keydown.enter)="addKeyword()" />
+            <button class="comp-btn primary" (click)="addKeyword()">Add</button>
+          </div>
+          <div class="manage-list">
+            <div class="manage-item" *ngFor="let k of managedKeywords">
+              <div class="manage-name">{{ k.term }}</div>
+              <div class="manage-meta">{{ formatVolume(k) }} <span *ngIf="overallLabel(k)">• {{ overallLabel(k) }}</span></div>
+              <div class="manage-actions">
+                <button class="comp-btn" (click)="removeKeyword(k)">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" *ngIf="showToast">{{ toastMessage }}</div>
+  </main>
+</div>
+<!-- Processing Bar -->
+<app-processing-bar [isProcessing]="isProcessing" message="Searching keywords..."></app-processing-bar>
+  <app-mobile-footer *ngIf="isMobile"></app-mobile-footer>

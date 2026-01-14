@@ -1,0 +1,171 @@
+<div *ngIf="!isMobile" class="generate-wrapper">
+    <!-- Left Sidebar -->
+    <app-dashboardsidebar class="sidebar"></app-dashboardsidebar>
+  
+    <!-- Main Generate Content -->
+    <div class="generate-container">
+      <!-- Page Title -->
+      <h1>Generate</h1>
+  
+      <!-- Search + Generate Button -->
+      <div class="search-bar">
+        <i class="fa-solid fa-link"></i>
+        <input type="text" placeholder="Make a video about..." [(ngModel)]="searchQuery" />
+        <button class="generate-btn" (click)="applySearch()">
+          <i class="fa-solid fa-rotate-right"></i> Generate
+        </button>
+      </div>
+  
+      <!-- Tabs Row -->
+      <div class="tabs-row">
+        <button class="tab" [class.active]="activeTab === 'all'" (click)="activeTab='all'">All Videos</button>
+        <button class="tab" [class.active]="activeTab === 'favorites'" (click)="activeTab='favorites'">Favorites</button>
+      </div>
+  
+      <!-- Video List -->
+      <div class="video-list">
+        <div class="video-item" *ngFor="let v of filteredVideos">
+          <img [src]="v.thumbnail" alt="Video Thumbnail" class="thumbnail" />
+          <div class="video-info">
+            <h3>{{ v.title }}</h3>
+            <div class="meta">{{ v.views || 0 }} views</div>
+          </div>
+          <div class="video-actions">
+            <button (click)="toggleFavorite(v.id)" [class.favorited]="favorites.has(v.id)" [attr.aria-pressed]="favorites.has(v.id)">
+              <i [class]="favorites.has(v.id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+            </button>
+            <button (click)="openDetails(v)"><i class="fa-regular fa-eye"></i></button>
+            <button (click)="generateSuggestions(v)"><i class="fa-solid fa-rotate-right"></i></button>
+          </div>
+        </div>
+      </div>
+        <app-mobile-footer *ngIf="isMobile"></app-mobile-footer>
+
+      <!-- Details / Suggestions Panel -->
+      <div class="details" *ngIf="selectedVideo">
+        <div class="details-left">
+          <img [src]="selectedVideo.thumbnail" class="thumb-large" />
+        </div>
+        <div class="details-right">
+          <h2 contenteditable="true" [(ngModel)]="selectedVideo.title">{{ selectedVideo.title }}</h2>
+          <p class="desc">{{ selectedVideo.description }}</p>
+          <div class="details-actions">
+            <button (click)="generateSuggestions(selectedVideo)"><i class="fa-solid fa-rotate-right"></i> Generate Suggestions</button>
+            <button (click)="copyText(selectedVideo.title)"><i class="fa-regular fa-copy"></i> Copy Title</button>
+            <button (click)="copyText(selectedVideo.description || '')"><i class="fa-regular fa-copy"></i> Copy Description</button>
+          </div>
+
+          <div class="suggestions" *ngIf="suggestions">
+            <h4>Titles</h4>
+            <div class="suggestion-item" *ngFor="let t of suggestions.titles">
+              <div class="text">{{ t }}</div>
+              <div class="actions">
+                <button (click)="copyText(t)">Copy</button>
+                <button (click)="useSuggestion('title', t)">Use</button>
+              </div>
+            </div>
+
+            <h4>Descriptions</h4>
+            <div class="suggestion-item" *ngFor="let d of suggestions.descriptions">
+              <div class="text">{{ d }}</div>
+              <div class="actions">
+                <button (click)="copyText(d)">Copy</button>
+                <button (click)="useSuggestion('description', d)">Use</button>
+              </div>
+            </div>
+
+            <h4>Scripts</h4>
+            <div class="suggestion-item" *ngFor="let s of suggestions.scripts">
+              <pre class="text small">{{ s }}</pre>
+              <div class="actions">
+                <button (click)="copyText(s)">Copy</button>
+                <button (click)="useSuggestion('script', s)">Use</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" *ngIf="showToast">{{ toastMessage }}</div>
+    </div>
+  </div>
+
+  <!-- Mobile layout -->
+  <div *ngIf="isMobile" class="mobile-generate-wrapper">
+    <app-dashboardheader></app-dashboardheader>
+    <div class="mobile-generate-container">
+      <h1 class="mobile-title">Generate</h1>
+
+      <div class="mobile-section search-bar">
+        <input type="text" placeholder="Make a video about..." [(ngModel)]="searchQuery" />
+        <button class="generate-btn" (click)="applySearch()"><i class="fa-solid fa-rotate-right"></i> Generate</button>
+      </div>
+
+      <div class="mobile-section tabs-row">
+        <button class="tab" [class.active]="activeTab === 'all'" (click)="activeTab='all'">All Videos</button>
+        <button class="tab" [class.active]="activeTab === 'favorites'" (click)="activeTab='favorites'">Favorites</button>
+      </div>
+
+      <div class="mobile-section video-list">
+        <div class="video-item" *ngFor="let v of filteredVideos">
+          <div class="video-row">
+            <img [src]="v.thumbnail" class="thumbnail" />
+            <div class="video-info">
+              <h3>{{ v.title }}</h3>
+              <div class="meta">{{ v.views || 0 }} views</div>
+            </div>
+          </div>
+          <div class="video-actions">
+            <button (click)="toggleFavorite(v.id)" [class.favorited]="favorites.has(v.id)"><i [class]="favorites.has(v.id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+            <button (click)="openDetails(v)"><i class="fa-regular fa-eye"></i></button>
+            <button (click)="generateSuggestions(v)"><i class="fa-solid fa-rotate-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile details stacked -->
+      <div class="mobile-section" *ngIf="selectedVideo">
+        <img [src]="selectedVideo.thumbnail" class="thumb-large" />
+        <h2 contenteditable="true" [(ngModel)]="selectedVideo.title">{{ selectedVideo.title }}</h2>
+        <p class="desc">{{ selectedVideo.description }}</p>
+        <div class="details-actions">
+          <button (click)="generateSuggestions(selectedVideo)"><i class="fa-solid fa-rotate-right"></i> Generate Suggestions</button>
+          <button (click)="copyText(selectedVideo.title)"><i class="fa-regular fa-copy"></i> Copy Title</button>
+          <button (click)="copyText(selectedVideo.description || '')"><i class="fa-regular fa-copy"></i> Copy Description</button>
+        </div>
+
+        <div class="suggestions" *ngIf="suggestions">
+          <h4>Titles</h4>
+          <div class="suggestion-item" *ngFor="let t of suggestions.titles">
+            <div class="text">{{ t }}</div>
+            <div class="actions">
+              <button (click)="copyText(t)">Copy</button>
+              <button (click)="useSuggestion('title', t)">Use</button>
+            </div>
+          </div>
+
+          <h4>Descriptions</h4>
+          <div class="suggestion-item" *ngFor="let d of suggestions.descriptions">
+            <div class="text">{{ d }}</div>
+            <div class="actions">
+              <button (click)="copyText(d)">Copy</button>
+              <button (click)="useSuggestion('description', d)">Use</button>
+            </div>
+          </div>
+
+          <h4>Scripts</h4>
+          <div class="suggestion-item" *ngFor="let s of suggestions.scripts">
+            <pre class="text small">{{ s }}</pre>
+            <div class="actions">
+              <button (click)="copyText(s)">Copy</button>
+              <button (click)="useSuggestion('script', s)">Use</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" *ngIf="showToast">{{ toastMessage }}</div>
+    </div>
+  </div>
+  <app-mobile-footer *ngIf="isMobile"></app-mobile-footer>
+  

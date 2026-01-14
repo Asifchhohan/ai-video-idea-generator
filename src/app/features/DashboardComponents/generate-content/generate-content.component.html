@@ -1,0 +1,266 @@
+<app-dashboardheader *ngIf="isMobile"></app-dashboardheader>
+<div class="dashboard-container">
+  <app-dashboardsidebar class="sidebar"></app-dashboardsidebar>
+
+  <div class="main-content">
+
+    <!-- Top Configuration Section -->
+    <div class="config-section">
+      <div class="search-bar-wrapper">
+        <input type="text" class="main-search-input" [(ngModel)]="request.title"
+          placeholder="Enter topic..." />
+        <button class="regenerate-button" (click)="regenerateContent()">
+          <i class="fa-solid fa-rotate"></i> Regenerate
+        </button>
+      </div>
+
+      <div class="keywords-wrapper">
+        <span class="label">Top Keywords:</span>
+        <div class="keywords-list">
+          <span class="keyword-chip" *ngFor="let keyword of sharedResponse?.keywords">
+            <span class="rating" [ngClass]="getTagColor(keyword.rating)">{{ keyword.rating }}</span>
+            <span class="name">{{ keyword.name }}</span>
+          </span>
+          <button class="add-keyword-btn">+ Add Keyword</button>
+        </div>
+      </div>
+
+      <app-processing-bar [isProcessing]="loading" message="Regenerating content..."></app-processing-bar>
+
+        <!-- Mobile-only layout (stacked) -->
+        <ng-container *ngIf="isMobile">
+          <div class="mobile-generate-container">
+
+            <!-- Stacked content: Title, Description, Tags -->
+            <div class="mobile-section">
+              <div class="content-card">
+                <div class="card-header">
+                  <h3>Video Title</h3>
+                  <div class="actions">
+                    <button class="action-btn" (click)="copyTitle()" title="Copy Title"> <i class="fa-regular fa-copy"></i> Copy </button>
+                  </div>
+                </div>
+                <div class="input-display">
+                  <input type="text" [value]="sharedResponse?.suggestedTitle" readonly />
+                </div>
+              </div>
+
+              <div class="content-card">
+                <div class="card-header">
+                  <h3>Description</h3>
+                  <div class="actions">
+                    <button class="action-btn" (click)="copyDescription()" title="Copy Description"> <i class="fa-regular fa-copy"></i> Copy </button>
+                  </div>
+                </div>
+                <div class="textarea-display">
+                  <textarea rows="6" readonly>{{ sharedResponse?.description }}</textarea>
+                </div>
+              </div>
+
+              <div class="content-card">
+                <div class="card-header">
+                  <h3>Tags</h3>
+                  <div class="actions">
+                    <button class="action-btn" (click)="copyTags()" title="Copy All Tags"> <i class="fa-regular fa-copy"></i> Copy All </button>
+                  </div>
+                </div>
+                <div class="tags-cloud">
+                  <div class="tag-pill" *ngFor="let tag of sharedResponse?.tags">
+                    <span class="score" [ngClass]="getTagColor(tag.rating)">{{ tag.rating }}</span>
+                    <span class="text">{{ tag.name }}</span>
+                    <button class="remove-tag" (click)="removeTag(tag)">×</button>
+                  </div>
+                  <button class="add-tag-pill">+ Add Tags</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Thumbnails, Hook, Outline stacked -->
+            <div class="mobile-section">
+              <div class="content-card thumbnails-card">
+                <div class="card-header">
+                  <h3>Thumbnails</h3>
+                  <a routerLink="/thumbnail-maker" class="link-btn">Advanced Builder ↗</a>
+                </div>
+                <div class="thumbnail-grid">
+                  <div class="thumb-item" *ngFor="let thumbnail of thumbnailImages; let i = index">
+                    <img [src]="thumbnail" alt="Generated Thumbnail {{i}}" />
+                    <div class="thumb-overlay">
+                      <button class="icon-btn"><i class="fa-solid fa-download"></i></button>
+                    </div>
+                  </div>
+                  <div class="thumb-placeholder" *ngIf="thumbnailImages.length === 0">
+                    <span>Generating thumbnails...</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="content-card">
+                <div class="card-header">
+                  <h3>Video Hook</h3>
+                  <div class="actions">
+                    <button class="action-btn" (click)="copyHook()"> <i class="fa-regular fa-copy"></i> </button>
+                  </div>
+                </div>
+                <div class="hook-box"><p>{{ sharedResponse?.hooks?.[0] }}</p></div>
+              </div>
+
+              <div class="content-card outline-card">
+                <div class="card-header">
+                  <h3>Script Outline</h3>
+                  <div class="actions">
+                    <button class="action-btn" (click)="copyScriptOutline()" title="Copy Script Outline">
+                      <i class="fa-regular fa-copy"></i> Copy All
+                    </button>
+                  </div>
+                </div>
+                <div class="outline-list">
+                  <div class="outline-item" *ngFor="let item of sharedResponse?.outline; let i = index">
+                    <div class="outline-marker">{{i + 1}}</div>
+                    <div class="outline-content"><p>{{ item }}</p></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mobile-section">
+              <div class="floating-actions">
+                <button class="generate-full-script-btn"><i class="fa-solid fa-file-lines"></i> Generate Full Script</button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="content-grid">
+
+      <!-- Left Column -->
+      <div class="left-column">
+
+        <!-- Title Card -->
+        <div class="content-card">
+          <div class="card-header">
+            <h3>Video Title</h3>
+            <div class="actions">
+              <button class="action-btn" (click)="copyTitle()" title="Copy Title">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+            </div>
+          </div>
+          <div class="input-display">
+            <input type="text" [value]="sharedResponse?.suggestedTitle" readonly />
+          </div>
+        </div>
+
+        <!-- Description Card -->
+        <div class="content-card">
+          <div class="card-header">
+            <h3>Description</h3>
+            <div class="actions">
+              <button class="action-btn" (click)="copyDescription()" title="Copy Description">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+            </div>
+          </div>
+          <div class="textarea-display">
+            <textarea rows="6" readonly>{{ sharedResponse?.description }}</textarea>
+          </div>
+        </div>
+
+        <!-- Tags Card -->
+        <div class="content-card">
+          <div class="card-header">
+            <h3>Tags</h3>
+            <div class="actions">
+              <button class="action-btn" (click)="copyTags()" title="Copy All Tags">
+                <i class="fa-regular fa-copy"></i> Copy All
+              </button>
+            </div>
+          </div>
+          <div class="tags-cloud">
+            <div class="tag-pill" *ngFor="let tag of sharedResponse?.tags">
+              <span class="score" [ngClass]="getTagColor(tag.rating)">{{ tag.rating }}</span>
+              <span class="text">{{ tag.name }}</span>
+              <button class="remove-tag" (click)="removeTag(tag)">×</button>
+            </div>
+            <button class="add-tag-pill">+ Add Tags</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column -->
+      <div class="right-column">
+
+        <!-- Thumbnails Card -->
+        <div class="content-card thumbnails-card">
+          <div class="card-header">
+            <h3>Thumbnails</h3>
+            <a routerLink="/thumbnail-maker" class="link-btn">Advanced Builder ↗</a>
+          </div>
+          <div class="thumbnail-grid">
+            <!-- Using slice to ensure max 3 if that's the hard limit, but grid handles layout -->
+            <div class="thumb-item" *ngFor="let thumbnail of thumbnailImages; let i = index">
+              <img [src]="thumbnail" alt="Generated Thumbnail {{i}}" />
+              <div class="thumb-overlay">
+                <button class="icon-btn"><i class="fa-solid fa-download"></i></button>
+              </div>
+            </div>
+            <!-- Fallback placeholders if needed or empty state -->
+            <div class="thumb-placeholder" *ngIf="thumbnailImages.length === 0">
+              <span>Generating thumbnails...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hook Card -->
+        <div class="content-card">
+          <div class="card-header">
+            <h3>Video Hook</h3>
+            <div class="actions">
+              <button class="action-btn" (click)="copyHook()">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
+          </div>
+          <div class="hook-box">
+            <p>{{ sharedResponse?.hooks?.[0] }}</p>
+          </div>
+        </div>
+
+        <!-- Script Outline -->
+        <div class="content-card outline-card">
+          <div class="card-header">
+            <h3>Script Outline</h3>
+            <div class="actions">
+              <button class="action-btn" (click)="copyScriptOutline()" title="Copy Script Outline">
+                <i class="fa-regular fa-copy"></i> Copy All
+              </button>
+            </div>
+          </div>
+          <div class="outline-list">
+            <div class="outline-item" *ngFor="let item of sharedResponse?.outline; let i = index">
+              <!-- Simple logic to guess duration label based on index for demo, or just show item -->
+              <div class="outline-marker">{{i + 1}}</div>
+              <div class="outline-content">
+                <p>{{ item }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Floating Action -->
+    <div class="floating-actions">
+      <button class="generate-full-script-btn">
+        <i class="fa-solid fa-file-lines"></i> Generate Full Script
+      </button>
+    </div>
+
+  </div>
+</div>
+<app-mobile-footer *ngIf="isMobile"></app-mobile-footer>

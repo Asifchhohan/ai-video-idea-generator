@@ -1,0 +1,208 @@
+<div class="profile-header-wrapper" *ngIf="!isMobile">
+  <app-dashboardheader [showFullHeader]="true"></app-dashboardheader>
+</div>
+
+<div class="profile-container" style="padding-top: 80px;"     *ngIf="!isMobile">
+
+  <!-- LEFT COLUMN -->
+  <div class="left-column">
+
+    <!-- Profile Information -->
+    <div class="card profile-info">
+      <h2>Profile Information</h2>
+
+      <div class="profile-row">
+        <div class="avatar">DU</div>
+
+        <div class="profile-details">
+          <h3>Demo User</h3>
+          <p class="username">&#64;demo_user</p>
+          <p class="email">{{ email }}</p>
+
+          <p class="meta">
+            Channel Name: Demo Channel (Connected)<br />
+            Created: Jan 6, 2026 • Last login: 1/6/26, 12:31 PM<br />
+            Channel URL: https://youtube.com/channel/demo<br />
+            Category: Education<br />
+            Target Country: United States
+          </p>
+
+          <a class="link">View Channel Analytics</a>
+        </div>
+      </div>
+
+      <button class="btn">Edit Profile</button>
+    </div>
+
+    <!-- Usage Statistics -->
+    <div class="card">
+      <h2>Usage Statistics</h2>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>AI Ideas Generated</span>
+          <strong>{{ usageStats.aiIdeasGenerated }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Titles Generated</span>
+          <strong>{{ usageStats.titlesGenerated }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Descriptions</span>
+          <strong>{{ usageStats.descriptionsGenerated }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Thumbnail Analyses</span>
+          <strong>{{ usageStats.thumbnailAnalysis }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Searches</span>
+          <strong>{{ usageStats.searches }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Thumbnail Analysis</span>
+          <strong>75 min</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-column">
+
+    <div class="card credits-card">
+      <h2>Account Overview</h2>
+      <div class="credits">
+        <strong>{{ credits }}</strong>
+        <span>Credits Remaining</span>
+      </div>
+      <button class="btn-outline" (click)="buyMoreCredits()">Buy More</button>
+    </div>
+
+    <div class="card">
+      <h3>Credit History</h3>
+    </div>
+
+    <div class="card">
+      <h3>My Plan</h3>
+      <p class="plan">Current Plan: <b>{{ planName || 'Basic' }}</b></p>
+
+      <ul class="plan-list">
+        <li>25 Title Gens/month <span>-2cr</span></li>
+        <li>+1cr Bonus <span>+1cr</span></li>
+        <li>10 Thumbnail Analysis <span>-3cr</span></li>
+      </ul>
+
+      <a class="link center">View Full History</a>
+
+      <button class="btn primary" (click)="upgradePlan()">🚀 Upgrade Your Plan</button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Mobile view: stacked single-column layout, same bindings and behavior -->
+<app-dashboardheader *ngIf="isMobile"></app-dashboardheader>
+<div class="profile-container"*ngIf="isMobile">
+
+  <!-- LEFT COLUMN -->
+  <div class="left-column">
+
+    <!-- Profile Information -->
+    <div class="card profile-info">
+      <h2>Profile Information</h2>
+
+      <div class="profile-row">
+        <div class="avatar">DU</div>
+
+        <div class="profile-details">
+          <h3>Demo User</h3>
+          <p class="username">&#64;demo_user</p>
+          <p class="email">{{ email }}</p>
+
+          <p class="meta">
+            Channel Name: Demo Channel (Connected)<br />
+            Created: Jan 6, 2026 • Last login: 1/6/26, 12:31 PM<br />
+            Channel URL: https://youtube.com/channel/demo<br />
+            Category: Education<br />
+            Target Country: United States
+          </p>
+
+          <a class="link">View Channel Analytics</a>
+        </div>
+      </div>
+
+      <button class="btn">Edit Profile</button>
+    </div>
+
+    <!-- Usage Statistics -->
+    <div class="card">
+      <h2>Usage Statistics</h2>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>AI Ideas Generated</span>
+          <strong>{{ usageStats.aiIdeasGenerated }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Titles Generated</span>
+          <strong>{{ usageStats.titlesGenerated }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Descriptions</span>
+          <strong>{{ usageStats.descriptionsGenerated }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Thumbnail Analyses</span>
+          <strong>{{ usageStats.thumbnailAnalysis }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Searches</span>
+          <strong>{{ usageStats.searches }}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Thumbnail Analysis</span>
+          <strong>75 min</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-column">
+
+    <div class="card credits-card">
+      <h2>Account Overview</h2>
+      <div class="credits">
+        <strong>{{ credits }}</strong>
+        <span>Credits Remaining</span>
+      </div>
+      <button class="btn-outline" (click)="buyMoreCredits()">Buy More</button>
+    </div>
+
+    <div class="card">
+      <h3>Credit History</h3>
+    </div>
+
+    <div class="card" style="margin-bottom: 50px;">
+      <h3>My Plan</h3>
+      <p class="plan">Current Plan: <b>{{ planName || 'Basic' }}</b></p>
+
+      <ul class="plan-list">
+        <li>25 Title Gens/month <span>-2cr</span></li>
+        <li>+1cr Bonus <span>+1cr</span></li>
+        <li>10 Thumbnail Analysis <span>-3cr</span></li>
+      </ul>
+
+      <a class="link center">View Full History</a>
+
+      <button class="btn primary" (click)="upgradePlan()">🚀 Upgrade Your Plan</button>
+    </div>
+
+  </div>
+
+</div>
+<app-mobile-footer *ngIf="isMobile"></app-mobile-footer>

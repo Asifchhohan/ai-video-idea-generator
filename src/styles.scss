@@ -1,0 +1,31 @@
+/* You can add global styles to this file, and also import other style files */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark Theme Styles */
+.dark-theme {
+  --bg-primary: #0d0d0d;
+  --bg-secondary: #161616;
+  --bg-tertiary: #0f0f0f;
+  --text-primary: #ffffff;
+  --text-secondary: #9e9e9e;
+  --border-color: #2a2a2a;
+  --accent-color: #8e54e9;
+
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme * {
+  color: inherit;
+}
+
+/* Ensure dark theme applies to all components */
+.dark-theme body,
+.dark-theme .settings-container,
+.dark-theme .settings-content,
+.dark-theme .settings-section {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}

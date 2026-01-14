@@ -1,0 +1,54 @@
+<div class="profile-header-wrapper" *ngIf="!isMobile">
+  <app-dashboardheader [showFullHeader]="true"></app-dashboardheader>
+</div>  <div class="settings-container">
+    <div class="settings-header">
+      <h1>Settings</h1>
+      <p>Customize your experience and preferences</p>
+    </div>
+
+    <div class="settings-content">
+      <section class="settings-section">
+        <h2>AI Features</h2>
+        <div class="setting-item">
+          <div class="setting-info">
+            <label for="idea-suggestions">Enable Idea Suggestions</label>
+            <p>Get personalized content ideas based on your usage</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="idea-suggestions" [(ngModel)]="s.enableIdeaSuggestions" (change)="onIdeaSuggestionsChange()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <label for="email-notifications">Email Notifications</label>
+            <p>Receive updates about new features and tips</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="email-notifications" [(ngModel)]="s.emailNotifications" (change)="onEmailNotificationsChange()">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h2>Appearance</h2>
+        <div class="setting-item">
+          <div class="setting-info">
+            <label for="dark-mode">Dark Mode</label>
+            <p>Switch to dark theme for better visibility</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="dark-mode" [(ngModel)]="s.darkMode" (change)="onDarkModeChange()">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <div class="settings-footer">
+        <p class="help-text">These settings affect how AI features appear across the site.</p>
+        <button class="save-btn" (click)="save()">Save Changes</button>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,98 @@
+<ng-container *ngIf="showSidebar">
+<ng-container *ngIf="!isMobile">
+  <div class="sidebar">
+    <ul>
+      <li [class.selected]="selected==='trending-today'">
+        <i class="fa-solid fa-calendar-day"></i>
+        <a (click)="select('trending-today')" [routerLink]="['/trending-today']">Trending Today</a>
+      </li>
+      <li [class.selected]="selected==='video-optimize'">
+        <i class="fa-solid fa-clipboard-check"></i>
+        <a (click)="select('video-optimize')" [routerLink]="['/video-optimize']">Video Optimize</a>
+      </li>
+      <li [class.selected]="selected==='generate-title-discription-script'">
+        <i class="fa-solid fa-bolt"></i>
+        <a (click)="select('generate-title-discription-script')" [routerLink]="['/generate-title-discription-script']">Generate Title</a>
+      </li>
+      <li [class.selected]="selected==='thumbnail-maker'">
+        <i class="fa-solid fa-image"></i>
+        <a (click)="select('thumbnail-maker')" [routerLink]="['/thumbnail-maker']">Thumbnail Maker</a>
+      </li>
+      <li [class.selected]="selected==='trending-keyword-generator'">
+        <i class="fa-solid fa-key"></i>
+        <a (click)="select('trending-keyword-generator')" [routerLink]="['/trending-keyword-generator']">Trending Keywords</a>
+      </li>
+      <li [class.selected]="selected==='outliers'">
+        <i class="fa-solid fa-chart-bar"></i>
+        <a (click)="select('outliers')" [routerLink]="['/outliers']">Outliers</a>
+      </li>
+      <li [class.selected]="selected==='trending-ideas'">
+        <i class="fa-solid fa-lightbulb"></i>
+        <a (click)="select('trending-ideas')" [routerLink]="['/trending-ideas']">Trending Ideas</a>
+      </li>
+      <li [class.selected]="selected==='aichat'">
+        <i class="fa-solid fa-comments"></i>
+        <a (click)="select('aichat')" [routerLink]="['/aichat']">Coach Meeting</a>
+      </li>
+      <li class="upgrade" [class.selected]="selected==='pricing'">
+        <i class="fa-solid fa-rocket"></i>
+        <a (click)="select('pricing')" [routerLink]="['/pricing']">Upgrade plan</a>
+      </li>
+      <li>
+        <i class="fa-solid fa-ellipsis-h"></i>
+        <a [routerLink]="['/']">See More</a>
+      </li>
+    </ul>
+  </div>
+</ng-container>
+
+<!-- Mobile view -->
+<ng-container *ngIf="isMobile">
+  <!-- Top-left menu button (visible when panel closed) -->
+  <button *ngIf="!mobileMenuOpen" class="mobile-menu-button" (click)="toggleMobileMenu()">☰</button>
+  <div *ngIf="mobileMenuOpen" class="fixed inset-0 mobile-menu-root">
+    <div class="absolute inset-0 mobile-backdrop" (click)="toggleMobileMenu()"></div>
+    <div class="absolute left-0 top-0 mobile-panel">
+      <button (click)="toggleMobileMenu()" class="mb-4 text-gray-600">Close</button>
+      <ul>
+        <li [class.selected]="selected==='trending-today'">
+          <i class="fa-solid fa-calendar-day"></i>
+          <a (click)="select('trending-today'); toggleMobileMenu()" [routerLink]="['/trending-today']">Trending Today</a>
+        </li>
+        <li [class.selected]="selected==='video-optimize'">
+          <i class="fa-solid fa-clipboard-check"></i>
+          <a (click)="select('video-optimize'); toggleMobileMenu()" [routerLink]="['/video-optimize']">Video Optimize</a>
+        </li>
+        <li [class.selected]="selected==='generate-title-discription-script'">
+          <i class="fa-solid fa-bolt"></i>
+          <a (click)="select('generate-title-discription-script'); toggleMobileMenu()" [routerLink]="['/generate-title-discription-script']">Generate Title</a>
+        </li>
+        <li [class.selected]="selected==='thumbnail-maker'">
+          <i class="fa-solid fa-image"></i>
+          <a (click)="select('thumbnail-maker'); toggleMobileMenu()" [routerLink]="['/thumbnail-maker']">Thumbnail Maker</a>
+        </li>
+        <li [class.selected]="selected==='trending-keyword-generator'">
+          <i class="fa-solid fa-key"></i>
+          <a (click)="select('trending-keyword-generator'); toggleMobileMenu()" [routerLink]="['/trending-keyword-generator']">Trending Keywords</a>
+        </li>
+        <li [class.selected]="selected==='outliers'">
+          <i class="fa-solid fa-chart-bar"></i>
+          <a (click)="select('outliers'); toggleMobileMenu()" [routerLink]="['/outliers']">Outliers</a>
+        </li>
+        <li [class.selected]="selected==='trending-ideas'">
+          <i class="fa-solid fa-lightbulb"></i>
+          <a (click)="select('trending-ideas'); toggleMobileMenu()" [routerLink]="['/trending-ideas']">Trending Ideas</a>
+        </li>
+        <li [class.selected]="selected==='aichat'">
+          <i class="fa-solid fa-comments"></i>
+          <a (click)="select('aichat'); toggleMobileMenu()" [routerLink]="['/aichat']">Coach Meeting</a>
+        </li>
+        <li class="upgrade" [class.selected]="selected==='pricing'">
+          <i class="fa-solid fa-rocket"></i>
+          <a (click)="select('pricing'); toggleMobileMenu()" [routerLink]="['/pricing']">Upgrade plan</a>
+        </li>
+      </ul>
+    </div>
+    </div>
+</ng-container>
+</ng-container>

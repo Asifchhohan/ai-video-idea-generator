@@ -1,0 +1,73 @@
+<header class="header" [ngClass]="{'desktop-only': !isMobile && !showFullHeader}">
+    <!-- Desktop header -->
+    <ng-container *ngIf="!isMobile">
+        <div class="left-section"></div>
+        <div class="center-section">
+            <div class="brand" (click)="goToTrending()" style="cursor: pointer;">
+                <div class="brand-icon"><i class="fa fa-trophy"></i></div>
+                <div class="brand-text">
+                    <div class="app-name">TubeyTrend</div>
+                    <div class="app-sub">Ideas & Trends</div>
+                </div>
+            </div>
+        </div>
+        <div class="right-section">
+            <div class="actions">
+                <div class="credit-pill">{{ credits }} <span>cr</span></div>
+                <div class="user-area" (click)="toggleMenu()" title="Account">
+                    <div class="avatar-circle"><i class="fa fa-user"></i></div>
+                </div>
+            </div>
+
+            <div class="user-menu" *ngIf="showMenu">
+                <div class="menu-item email">{{ userEmail }}</div>
+                <div class="menu-separator"></div>
+                <div class="menu-item" (click)="goToProfile()">Profile</div>
+                <div class="menu-item" (click)="goToSettings()">Settings</div>
+                <div class="menu-item" (click)="goToAccount()">Account</div>
+                <div class="menu-separator"></div>
+                <div class="menu-item logout" (click)="logout()">Logout</div>
+            </div>
+        </div>
+    </ng-container>
+
+    <!-- Mobile header -->
+    <ng-container *ngIf="isMobile">
+        <div class="mobile-left">
+            <button class="mobile-menu-btn" aria-label="Open menu" (click)="mobileMenuService.toggle()">
+                <i class="fa fa-bars"></i>
+            </button>
+            <!-- sidebar instance moved to app root to ensure overlay isn't clipped -->
+        </div>
+
+        <div class="mobile-center">
+            <div class="brand">
+                <div class="brand-icon"><i class="fa fa-trophy"></i></div>
+                <div class="brand-text">
+                    <div class="app-name">TubeyTrend</div>
+                    <div class="app-sub">Ideas & Trends</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mobile-right">
+            <div class="actions">
+                <div class="credit-pill">{{ credits }} <span>cr</span></div>
+                <div class="user-area" (click)="toggleMenu()" title="Account">
+                    <div class="avatar-circle"><i class="fa fa-user"></i></div>
+                </div>
+            </div>
+
+            <div class="user-menu" *ngIf="showMenu">
+                <div class="menu-item email">{{ userEmail }}</div>
+                <div class="menu-separator"></div>
+                <div class="menu-item" (click)="goToProfile()">Profile</div>
+                <div class="menu-item" (click)="goToSettings()">Settings</div>
+                <div class="menu-item" (click)="goToAccount()">Account</div>
+                <div class="menu-separator"></div>
+                <div class="menu-item logout" (click)="logout()">Logout</div>
+            </div>
+        </div>
+
+    </ng-container>
+</header>

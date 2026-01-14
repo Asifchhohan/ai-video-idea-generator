@@ -1,0 +1,289 @@
+<app-dashboardheader></app-dashboardheader>
+<div class="generate-wrapper">
+    <!-- Left Sidebar -->
+    <div *ngIf="!isMobile">
+        <div class="generate-wrapper">
+            <!-- Left Sidebar -->
+            <app-dashboardsidebar class="sidebar"></app-dashboardsidebar>
+
+
+
+            <div class="dashboard-wrapper">
+                <div class="container">
+                    <!-- Header -->
+                    <div class="header">
+                        <h1>Keywords</h1>
+                    </div>
+                    <div class="search-box">
+                        <input #searchInput type="text" placeholder="kurulus osman seasons">
+                        <button class="search-btn" (click)="onSearch(searchInput.value)">Search</button>
+                    </div>
+                    <!-- Tabs -->
+                    <div class="tabs">
+                        <a routerLink="/keywordDashboard" routerLinkActive="active" class="tab">Overview</a>
+                        <a routerLink="/relatedkeywords" routerLinkActive="active" class="tab">Related keywords</a>
+                        <a routerLink="/matchingterms" routerLinkActive="active" class="tab">Matching terms</a>
+                        <a routerLink="/questions" routerLinkActive="active" class="tab">Questions</a>
+                    </div>
+
+
+                    <!-- Grid Cards -->
+                    <div class="grid">
+
+                        <div class="overview-card">
+                            <div class="chip">Discover this keyword's audience size and how competitive it is</div>
+                            <h2 class="overview-title">Overview: <strong>kurulus osman</strong></h2>
+
+                            <!-- 💡 Native Canvas Tag -->
+                            <canvas #gaugeCanvas width="300" height="150"></canvas>
+
+                            <div class="stats">
+                                <div class="stat-block">
+                                    <p class="stat-label">Search volume</p>
+                                    <p class="stat-value">340,335</p>
+                                    <span class="badge green">Very high</span>
+                                </div>
+                                <div class="stat-block">
+                                    <p class="stat-label">Competition</p>
+                                    <p class="stat-value">76</p>
+                                    <span class="badge orange">High</span>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <div class="related-card">
+                            <div class="related-header">
+                                <span class="chip">Keywords that are related to your searched keyword or phrase</span>
+                                <button class="icon-btn">⬇️</button>
+                            </div>
+                            <p class="card-title">Related keywords</p>
+
+                            <div class="table-container">
+                                <table class="keyword-table">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" /></th>
+                                            <th>Keyword ⬍</th>
+                                            <th>Search volume ⬍</th>
+                                            <th>Overall ⬍</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><input type="checkbox" /></td>
+                                            <td>the ottoman</td>
+                                            <td>1,505</td>
+                                            <td><span class="score-pill yellow">47</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="checkbox" /></td>
+                                            <td>kurulus osman urdu dubbing</td>
+                                            <td>1,410</td>
+                                            <td><span class="score-pill yellow">48</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="checkbox" /></td>
+                                            <td>kurulus osman in urdu</td>
+                                            <td>970</td>
+                                            <td><span class="score-pill yellow">46</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="unlock-card">
+                                <div class="unlock-icon">🚀</div>
+                                <p class="unlock-text">Don't miss out on <strong>25 more related keywords</strong></p>
+                                <button class="unlock-btn">🔓 Unlock With Boost</button>
+                            </div>
+                        </div>
+
+                        <div class="related-card">
+                            <div class="related-header">
+                                <span class="chip">Keywords that are contain your searched keyword or phrase in any
+                                    order</span>
+                                <button class="icon-btn">⬇️</button>
+                            </div>
+                            <p class="card-title">Matching keywords</p>
+
+                            <div class="table-container">
+                                <table class="keyword-table">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" /></th>
+                                            <th>Keyword ⬍</th>
+                                            <th>Search volume ⬍</th>
+                                            <th>Overall ⬍</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><input type="checkbox" /></td>
+                                            <td>the ottoman</td>
+                                            <td>1,505</td>
+                                            <td><span class="score-pill yellow">47</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="checkbox" /></td>
+                                            <td>kurulus osman urdu dubbing</td>
+                                            <td>1,410</td>
+                                            <td><span class="score-pill yellow">48</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="checkbox" /></td>
+                                            <td>kurulus osman in urdu</td>
+                                            <td>970</td>
+                                            <td><span class="score-pill yellow">46</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="unlock-card">
+                                <div class="unlock-icon">🚀</div>
+                                <p class="unlock-text">Don't miss out on <strong>297 more matching terms</strong></p>
+                                <button class="unlock-btn">🔓 Unlock With Boost</button>
+                            </div>
+                        </div>
+                        <div class="related-card">
+                            <div class="related-header">
+                                <span class="chip">Question type Keywords that contain your keyword or phrase in any
+                                    order</span>
+                                <button class="icon-btn">⬇️</button>
+                            </div>
+                            <p class="card-title">Questions</p>
+
+                            <div class="table-container">
+                                <table class="keyword-table">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" /></th>
+                                            <th>Keyword ⬍</th>
+                                            <th>Search volume ⬍</th>
+                                            <th>Overall ⬍</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><input type="checkbox" /></td>
+                                            <td>the ottoman</td>
+                                            <td>1,505</td>
+                                            <td><span class="score-pill yellow">47</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="checkbox" /></td>
+                                            <td>kurulus osman urdu dubbing</td>
+                                            <td>1,410</td>
+                                            <td><span class="score-pill yellow">48</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="checkbox" /></td>
+                                            <td>kurulus osman in urdu</td>
+                                            <td>970</td>
+                                            <td><span class="score-pill yellow">46</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile view: stacked single-column layout -->
+    <ng-container *ngIf="isMobile">
+        <!-- <app-dashboardheader></app-dashboardheader> -->
+        <div class="mobile-keyword-container">
+            <div class="mobile-search">
+                    <h1>Keywords</h1>
+                    <input #mobileSearchInput type="text" placeholder="kurulus osman seasons" />
+                    <button class="search-btn" (click)="onSearch(mobileSearchInput.value)">Search</button>
+                </div>
+
+            <div class="mobile-tabs">
+                <button class="tab" [class.active]="selectedTab==='overview'"
+                    (click)="navigateTo('overview')">Overview</button>
+                <button class="tab" [class.active]="selectedTab==='related'"
+                    (click)="navigateTo('related')">Related</button>
+                <button class="tab" [class.active]="selectedTab==='matching'"
+                    (click)="navigateTo('matching')">Matching</button>
+                <button class="tab" [class.active]="selectedTab==='questions'"
+                    (click)="navigateTo('questions')">Questions</button>
+            </div>
+
+            <div class="mobile-section">
+                <div class="overview-card">
+                    <div class="chip">Discover this keyword's audience size and how competitive it is</div>
+                    <h2 class="overview-title">Overview: <strong>kurulus osman</strong></h2>
+                    <canvas #gaugeCanvas width="300" height="150"></canvas>
+                    <div class="stats">
+                        <div class="stat-block">
+                            <p class="stat-label">Search volume</p>
+                            <p class="stat-value">340,335</p>
+                            <span class="badge green">Very high</span>
+                        </div>
+                        <div class="stat-block">
+                            <p class="stat-label">Competition</p>
+                            <p class="stat-value">76</p>
+                            <span class="badge orange">High</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mobile-section">
+                <div class="related-card">
+                    <div class="related-header">
+                        <span class="chip">Keywords related to your searched phrase</span>
+                        <button class="icon-btn">⬇️</button>
+                    </div>
+                    <p class="card-title">Related keywords</p>
+                    <div class="keyword-list-mobile">
+                        <div class="keyword-row">the ottoman <span class="meta">1,505</span> <span
+                                class="score-pill yellow">47</span></div>
+                        <div class="keyword-row">kurulus osman urdu dubbing <span class="meta">1,410</span> <span
+                                class="score-pill yellow">48</span></div>
+                        <div class="keyword-row">kurulus osman in urdu <span class="meta">970</span> <span
+                                class="score-pill yellow">46</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mobile-section">
+                <div class="related-card">
+                    <div class="related-header">
+                        <span class="chip">Matching keywords</span>
+                    </div>
+                    <div class="keyword-list-mobile">
+                        <div class="keyword-row">the ottoman <span class="meta">1,505</span> <span
+                                class="score-pill yellow">47</span></div>
+                        <div class="keyword-row">kurulus osman urdu dubbing <span class="meta">1,410</span> <span
+                                class="score-pill yellow">48</span></div>
+                        <div class="keyword-row">kurulus osman in urdu <span class="meta">970</span> <span
+                                class="score-pill yellow">46</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mobile-section">
+                <div class="related-card">
+                    <div class="related-header">
+                        <span class="chip">Questions</span>
+                    </div>
+                    <div class="keyword-list-mobile">
+                        <div class="keyword-row">the ottoman <span class="meta">1,505</span> <span
+                                class="score-pill yellow">47</span></div>
+                        <div class="keyword-row">kurulus osman urdu dubbing <span class="meta">1,410</span> <span
+                                class="score-pill yellow">48</span></div>
+                        <div class="keyword-row">kurulus osman in urdu <span class="meta">970</span> <span
+                                class="score-pill yellow">46</span></div>
+                    </div>
+                </div>
+            </div>
+                <app-mobile-footer *ngIf="isMobile"></app-mobile-footer>
+        </div>
+    </ng-container>
+</div>

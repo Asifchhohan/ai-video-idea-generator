@@ -1,0 +1,162 @@
+<div *ngIf="!isMobile">
+  <!-- <app-dashboardheader></app-dashboardheader> -->
+  <div class="chat-dashboard-wrapper">
+    <!-- Sidebar -->
+    <app-dashboardsidebar class="sidebar"></app-dashboardsidebar>
+
+    <!-- Ambient Background Orbs -->
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+
+    <!-- Main Chat Area -->
+    <div class="main-chat-content">
+
+      <!-- Floating Glass Container -->
+      <div class="chat-interface-container">
+
+        <!-- Modern Header -->
+        <div class="glass-header">
+          <div class="header-left">
+            <div class="ai-avatar-large">
+              <i class="fa-solid fa-sparkles"></i>
+            </div>
+            <div class="header-text">
+              <h1>Nexus AI</h1>
+              <span class="status-indicator">
+                <span class="pulse-dot"></span> Always Active
+              </span>
+            </div>
+          </div>
+
+          <div class="mode-capsule">
+            <button class="mode-switch" [class.active]="currentMode === 'basic'" (click)="switchMode('basic')">
+              Basic
+            </button>
+            <div class="divider"></div>
+            <button class="mode-switch gradient-text" [class.active]="currentMode === 'advanced'"
+              (click)="switchMode('advanced')">
+              Advanced
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Chat Area -->
+        <div class="chat-scroll-area" #scrollContainer>
+
+          <!-- Empty State Hero -->
+          <div class="hero-empty-state" *ngIf="messages.length === 0">
+            <div class="hero-content">
+              <h2>Unlock Your Creativity</h2>
+              <p>I'm Nexus, your advanced content strategist. What are we building today?</p>
+
+              <div class="quick-starters">
+                <button class="starter-card" *ngFor="let topic of suggestedTopics" (click)="sendMessage(topic)">
+                  <span class="icon"><i class="fa-solid fa-bolt"></i></span>
+                  <span class="text">{{ topic }}</span>
+                  <i class="fa-solid fa-arrow-right arrow"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div class="message-stream">
+            <div class="message-row" *ngFor="let msg of messages" [ngClass]="msg.sender">
+              <div class="sender-avatar" *ngIf="msg.sender === 'ai'">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+
+              <div class="message-bubble gradient-border">
+                <div class="bubble-inner" [innerHTML]="msg.text"></div>
+                <span class="msg-time">{{ msg.time | date:'shortTime' }}</span>
+              </div>
+
+              <div class="sender-avatar user-av" *ngIf="msg.sender === 'user'">
+                <i class="fa-solid fa-user"></i>
+              </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="message-row ai" *ngIf="isTyping">
+              <div class="sender-avatar">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div class="message-bubble typing-bubble">
+                <div class="typing-wave">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Floating Input Capsule -->
+        <div class="input-zone">
+          <div class="input-capsule glass-effect">
+            <button class="tool-btn"><i class="fa-solid fa-plus"></i></button>
+            <input type="text" placeholder="Message Nexus AI..." [(ngModel)]="userInput" (keyup.enter)="sendMessage()"
+              [disabled]="isTyping">
+            <button class="send-fab" [disabled]="!userInput.trim() || isTyping" (click)="sendMessage()">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+          <div class="footer-msg">AI Nexus can make mistakes. Consider checking important info.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile-specific layout (keeps identical behavior, touch-friendly) -->
+ <app-dashboardheader *ngIf="isMobile"></app-dashboardheader>
+<div *ngIf="isMobile" class="aichat-mobile">
+ 
+
+  <div class="mobile-top-row">
+    <!-- <app-dashboardsidebar class="mobile-mini-sidebar"></app-dashboardsidebar> -->
+    <div class="mobile-title">
+      <h2>Nexus AI</h2>
+      <div class="status"><span class="pulse-dot"></span> Always Active</div>
+    </div>
+  </div>
+
+  <div class="mobile-chat-area" #scrollContainer>
+    <div class="mobile-messages">
+      <div class="message-row" *ngFor="let msg of messages" [ngClass]="msg.sender">
+        <div class="sender-avatar" *ngIf="msg.sender === 'ai'">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div class="message-bubble" [innerHTML]="msg.text"></div>
+        <div class="sender-avatar user-av" *ngIf="msg.sender === 'user'">
+          <i class="fa-solid fa-user"></i>
+        </div>
+      </div>
+
+      <div class="message-row ai" *ngIf="isTyping">
+        <div class="sender-avatar"><i class="fa-solid fa-robot"></i></div>
+        <div class="message-bubble typing-bubble">
+          <div class="typing-wave"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-quick-starters">
+    <div class="starter" *ngFor="let topic of suggestedTopics">
+      <button (click)="sendMessage(topic)">
+        <i class="fa-solid fa-bolt"></i>
+        <span>{{ topic }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-input-zone">
+    <input type="text" placeholder="Message Nexus AI..." [(ngModel)]="userInput" (keyup.enter)="sendMessage()"
+      [disabled]="isTyping">
+    <button class="send" [disabled]="!userInput.trim() || isTyping" (click)="sendMessage()"><i
+        class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+<app-mobile-footer *ngIf="isMobile"></app-mobile-footer>

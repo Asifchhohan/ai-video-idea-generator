@@ -1,0 +1,1749 @@
+<app-dashboardheader *ngIf="!isMobile"></app-dashboardheader>
+<div class="dashboard-container" [ngStyle]="{'margin-top.px': isMobile ? '0' : '60'}">
+  <!-- Sidebar Component -->
+  <app-dashboardsidebar *ngIf="!isMobile" class="sidebar"></app-dashboardsidebar>
+
+  <!-- Main Dashboard Content -->
+  <div *ngIf="!isMobile" class="dashboard">
+    <h1>Trending Today</h1>
+    <div class="trending-dashboard">
+      <div class="section-header">
+        <h2>What would you like to do today?</h2>
+        <p class="subtitle" style="text-align: center; font-size: small;">Select an action to boost your channel's
+          performance</p>
+      </div>
+      <ng-container>
+        <div class="cards-container">
+
+          <!-- Find Trending Keywords -->
+          <div class="card glass-card">
+            <div class="card-content">
+              <div class="icon-wrapper gradient-orange">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+              </div>
+              <h3>Find Trending Today</h3>
+              <div class="badge-floating trending">Live Trends 📈</div>
+              <button class="btn-glow" (click)="navigateToTrendingToady()">Explore Now</button>
+            </div>
+          </div>
+
+          <!-- Get Video Ideas -->
+          <div class="card glass-card">
+            <div class="card-content">
+              <div class="icon-wrapper gradient-purple">
+                <i class="fa-solid fa-lightbulb"></i>
+              </div>
+              <h3>Get Video<br>Ideas</h3>
+              <div class="badge-floating ai">Smart Ideas 💡</div>
+              <button class="btn-glow" (click)="navigateToGenerateIdeas()">Generate Ideas</button>
+            </div>
+          </div>
+
+          <!-- Find Trending Videos -->
+          <div class="card glass-card">
+            <div class="card-content">
+              <div class="icon-wrapper gradient-blue">
+                <i class="fa-solid fa-video"></i>
+              </div>
+              <h3>Optimize Your Videos</h3>
+              <div class="badge-floating analysis">Pro Analysis 🔍</div>
+              <button class="btn-glow" (click)="navigateToOptimizepage()">Analyze Videos</button>
+            </div>
+          </div>
+
+          <!-- Generate Video Content -->
+          <div class="card glass-card">
+            <div class="card-content">
+              <div class="icon-wrapper gradient-green">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </div>
+              <h3>Generate<br>Content</h3>
+              <div class="badge-floating instant">Auto Generate 🚀</div>
+              <button class="btn-glow" (click)="navigateToGenerateContentpage()">Start Creating</button>
+            </div>
+          </div>
+
+        </div>
+      </ng-container>
+    </div>
+    <!-- Optimize Your Latest Video -->
+    <section class="optimize-video">
+      <h2>Optimize Your Latest Video <a href="#">View All</a></h2>
+      <div *ngFor="let video of LatestVideos?.videos" class="video-card">
+        <!-- <img src="assets/video-thumbnail.jpg" alt="Video Thumbnail" /> -->
+        <img [src]="video.videoSnippet.thumbnails.medium.url" alt="{{ video.videoSnippet.title }}">
+        <div class="video-info">
+          <h3>{{ video.videoSnippet.title }}</h3>
+          <!-- <p>104 views • 2 years ago</p> -->
+          <p>Views: {{ video.viewCount }} | Likes: {{ video.likeCount }}</p>
+
+
+          <div class="tags">
+            <span class="tag">Title {{video.titleRating}}</span>
+            <span class="tag">Thumbnail {{video.thumbnailRating}}</span>
+          </div>
+        </div>
+        <button class="optimize-btn">Optimize</button>
+      </div>
+    </section>
+    <!-- Daily Video Ideas -->
+    <section class="daily-ideas">
+      <h2>Daily Video Ideas</h2>
+
+
+      <table *ngIf="LatestVideos?.ideas?.length">
+        <thead>
+          <tr>
+            <th>Idea</th>
+            <th>View Prediction</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let idea of trendingTitlesIdeas; let i = index">
+            <td>
+              <input type="checkbox" [checked]="checkedIdeaIndex===i" (change)="onIdeaCheck(idea,i,$event)" />
+              {{ idea.title }}
+            </td>
+            <td [ngClass]="{
+          'prediction': true,
+          'high': idea.videoTopicRating === 'High',
+          'very-high': idea.videoTopicRating === 'Very High'
+        }">
+              🔥 {{ idea.videoTopicRating }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <!-- Desktop copy toast -->
+      <div class="idea-toast" *ngIf="showIdeaToast && !isMobile">{{ ideaToastMessage }}</div>
+
+
+
+
+      <div class="upgrade-box">
+        <p>Come back tomorrow for more ideas or upgrade to get more</p>
+        <button class="upgrade-btn" (click)="navigateToPricing()">🔓 Unlock With Boost</button>
+      </div>
+    </section>
+    <div class="keyword-dashboard">
+      <!-- Left Side -->
+      <div class="left-panel">
+        <!-- Generate a Video Idea -->
+        <section class="idea-section">
+          <h2>Generate a Video Idea</h2>
+          <div class="input-wrapper">
+            <input type="text" [(ngModel)]="request.title" placeholder="Topic or title..." />
+            <button class="arrow-btn" [disabled]="loading" (click)="navigateToGenerateContent()">➜</button>
+            <app-processing-bar [isProcessing]="loading" message="Generating content..."></app-processing-bar>
+            <div *ngIf="error">{{ error }}</div>
+          </div>
+
+        </section>
+
+        <!-- Search a Keyword -->
+        <section class="keyword-section">
+          <h2>Search a Keyword</h2>
+          <div class="input-wrapper">
+            <input type="text" placeholder="Search keywords" />
+            <button class="arrow-btn">➜</button>
+          </div>
+        </section>
+
+        <!-- Top Keyword Opportunities -->
+        <section class="keyword-opportunities">
+          <div class="section-header">
+            <h2>Top Keyword Opportunities</h2>
+            <div style="display:flex; gap:8px; align-items:center">
+              <label class="select-all">
+                <input type="checkbox" [checked]="selectAll" (change)="toggleSelectAll($event)" />
+                Select All
+              </label>
+              <button class="manage-btn" (click)="toggleManageModal()">Manage</button>
+              <button *ngIf="anyKeywordChecked()" class="copy-btn" (click)="copySelectedKeywords()">{{ selectAll ? 'Copy
+                All' : 'Copy Selected' }}</button>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40px"></th>
+                <th>Keyword</th>
+                <th>Search volume</th>
+                <th>Competition</th>
+                <th style="width:90px">Overall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let k of keywords; let i = index" [class.checked]="k.checked">
+                <td>
+                  <input type="checkbox" [(ngModel)]="k.checked" (change)="toggleKeywordCheck(k, $event)" />
+                </td>
+                <td>{{ k.keyword }}</td>
+                <td>{{ k.searchVolume }}</td>
+                <td>{{ k.competition }}</td>
+                <td>
+                  <span class="score"
+                    [ngClass]="{ 'high': k.overall >= 50, 'medium': k.overall >= 35 && k.overall < 50, 'low': k.overall < 35 }">{{
+                    k.overall }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="copy-toast" *ngIf="showCopySuccess">{{ copySuccessMessage }}</div>
+
+          <!-- Manage Modal (simple inline modal) -->
+          <div class="manage-modal" *ngIf="manageModalOpen">
+            <div class="manage-panel">
+              <div class="manage-header">
+                <h3>Manage Keywords</h3>
+                <button class="modal-close" (click)="toggleManageModal()"><i class="fa-solid fa-times"></i></button>
+              </div>
+              <div class="manage-body">
+                <div class="add-row">
+                  <input type="text" placeholder="Add keyword..." [(ngModel)]="newKeywordText" />
+                  <button class="comp-btn primary" (click)="addKeyword()">Add</button>
+                </div>
+                <div class="manage-list">
+                  <div class="manage-item" *ngFor="let k of keywords; let idx = index">
+                    <div class="manage-name">{{ k.keyword }}</div>
+                    <div class="manage-meta">{{ k.searchVolume }} • {{ k.competition }}</div>
+                    <div class="manage-actions">
+                      <button class="comp-btn" (click)="removeKeyword(idx)">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+
+    </div>
+    <div class="tasks-container">
+      <!-- Banner -->
+      <div class="boost-banner">
+        <div class="banner-text">
+          <span>Get more top keyword opportunities for your channel</span>
+        </div>
+        <button class="boost-button" (click)="navigateToPricing()">
+          <i class="fa-solid fa-lock"></i> Unlock With Boost
+        </button>
+      </div>
+
+      <!-- Daily Tasks Header -->
+      <div class="tasks-header">
+        <h2>Daily Tasks</h2>
+        <span class="tasks-count">{{ getCompletedTasksCount() }}/3</span>
+      </div>
+
+      <!-- Task Cards - Personal Growth -->
+      <div class="task-card" [class.expanded]="expandedTaskId === 'goal'" (click)="toggleTask('goal')">
+        <div class="task-header">
+          <div class="icon-area growth-icon">
+            <i class="fa-solid fa-rocket"></i>
+          </div>
+          <div class="task-info">
+            <small>Personal Growth</small>
+            <h3>{{ tasksCompleted['goal'] ? 'Your Goal' : 'Add Your Goal' }}</h3>
+            <p *ngIf="tasksCompleted['goal'] && savedGoals.length" class="saved-goal-preview">{{ savedGoals[savedGoals.length - 1].length > 50 ? (savedGoals[savedGoals.length - 1] | slice:0:50) + '...' : savedGoals[savedGoals.length - 1] }}</p>
+          </div>
+          <div class="task-actions" *ngIf="tasksCompleted['goal']">
+            <button class="btn-edit" (click)="toggleTask('goal'); $event.stopPropagation()" title="Edit Goal">
+              <i class="fa-solid fa-edit"></i>
+            </button>
+            <button class="btn-delete" (click)="deleteGoal(); $event.stopPropagation()" title="Delete Goal">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <button class="arrow-btn" [class.rotated]="expandedTaskId === 'goal'">
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+        </div>
+
+        <!-- Expanded Content -->
+        <div class="task-content" *ngIf="expandedTaskId === 'goal'">
+          <div class="task-form">
+            <label>What is your YouTube growth goal?</label>
+            <textarea [(ngModel)]="userGoal"
+              placeholder="e.g., Reach 10k subscribers by Q4, Increase average views per video..." rows="4"
+              (click)="$event.stopPropagation()">
+            </textarea>
+            <div class="form-actions">
+              <button class="btn-save" (click)="saveGoal(); $event.stopPropagation()" [disabled]="!userGoal.trim()">
+                <i class="fa-solid fa-check"></i> Save Goal
+              </button>
+              <button class="btn-cancel" (click)="cancelGoal(); $event.stopPropagation()">
+                <i class="fa-solid fa-times"></i> Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-success" *ngIf="showSuccessMessage">
+          <i class="fa-solid fa-check-circle"></i> Goal saved successfully!
+        </div>
+
+        <!-- AI-Generated Suggestions -->
+        <div class="goal-suggestions" *ngIf="goalSuggestions.length > 0">
+          <h5><i class="fa-solid fa-lightbulb"></i> AI Suggestions for Your Goal</h5>
+          <ul>
+            <li *ngFor="let suggestion of goalSuggestions">
+              <i class="fa-solid fa-arrow-right"></i> {{ suggestion }}
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Task Cards - Publish Videos -->
+      <div class="task-card" [class.expanded]="expandedTaskId === 'publishing'" (click)="toggleTask('publishing')">
+        <div class="task-header">
+          <div class="icon-area publish-icon">
+            <i class="fa-solid fa-upload"></i>
+          </div>
+          <div class="task-info">
+            <small>Publish videos</small>
+            <h3>{{ tasksCompleted['publishing'] ? 'Your Publishing Strategy' : 'Start publishing videos' }}</h3>
+            <p *ngIf="tasksCompleted['publishing'] && savedPublishingStrategies.length" class="saved-goal-preview">{{ savedPublishingStrategies[savedPublishingStrategies.length - 1].length > 50 ? (savedPublishingStrategies[savedPublishingStrategies.length - 1] | slice:0:50) + '...' : savedPublishingStrategies[savedPublishingStrategies.length - 1] }}</p>
+          </div>
+          <div class="task-actions" *ngIf="tasksCompleted['publishing']">
+            <button class="btn-edit" (click)="toggleTask('publishing'); loadPublishingStrategyForEdit(); $event.stopPropagation()" title="Edit Publishing Strategy">
+              <i class="fa-solid fa-edit"></i>
+            </button>
+            <button class="btn-delete" (click)="deletePublishingStrategy(); $event.stopPropagation()" title="Delete Publishing Strategy">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <button class="arrow-btn" [class.rotated]="expandedTaskId === 'publishing'">
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+        </div>
+
+        <!-- Expanded Content -->
+        <div class="task-content" *ngIf="expandedTaskId === 'publishing'">
+          <div class="task-form">
+            <label>Publishing Strategy</label>
+            <textarea [(ngModel)]="publishingStrategy"
+              placeholder="e.g., Upload 2 videos per week, Optimal publish time: 6 PM EST, Schedule videos in advance..."
+              rows="4"
+              (click)="$event.stopPropagation()">
+            </textarea>
+            <div class="publishing-tips">
+              <h4>Publishing Tips:</h4>
+              <ul>
+                <li>Consistency is key - stick to a regular schedule</li>
+                <li>Publish at times when your audience is most active</li>
+                <li>Use compelling titles and descriptions</li>
+                <li>Create custom thumbnails for better CTR</li>
+                <li>Add relevant tags and categories</li>
+              </ul>
+            </div>
+            <div class="form-actions">
+              <button class="btn-save" (click)="savePublishingStrategy(); $event.stopPropagation()" [disabled]="!publishingStrategy.trim()">
+                <i class="fa-solid fa-check"></i> Save Strategy
+              </button>
+              <button class="btn-cancel" (click)="cancelPublishingStrategy(); $event.stopPropagation()">
+                <i class="fa-solid fa-times"></i> Cancel
+              </button>
+            </div>
+          </div>
+          <div class="task-success" *ngIf="tasksCompleted['publishing']">
+            <i class="fa-solid fa-check-circle"></i> Publishing strategy saved!
+          </div>
+        </div>
+      </div>
+
+      <!-- Task Cards - Research -->
+      <div class="task-card" [class.expanded]="expandedTaskId === 'research'" (click)="toggleTask('research')">
+        <div class="task-header">
+          <div class="icon-area research-icon">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+          <div class="task-info">
+            <small>Research</small>
+            <h3>View your Daily Ideas</h3>
+          </div>
+          <button class="arrow-btn" [class.rotated]="expandedTaskId === 'research'">
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+        </div>
+
+        <!-- Expanded Content -->
+        <div class="task-content" *ngIf="expandedTaskId === 'research'" (click)="$event.stopPropagation()">
+          <div class="research-content">
+            <h4>Your AI-Generated Video Ideas</h4>
+            <p class="info-text">Click the button below to view personalized video ideas based on trending topics and
+              your channel niche.</p>
+
+            <div class="research-tabs">
+              <div class="tab-item" [class.active]="selectedResearchTab === 'trends'" (click)="selectResearchTab('trends')">
+                <i class="fa-solid fa-fire"></i>
+                <span>Based on latest trends</span>
+              </div>
+              <div class="tab-item" [class.active]="selectedResearchTab === 'ai'" (click)="selectResearchTab('ai')">
+                <i class="fa-solid fa-robot"></i>
+                <span>AI-powered suggestions</span>
+              </div>
+              <div class="tab-item" [class.active]="selectedResearchTab === 'performance'" (click)="selectResearchTab('performance')">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Performance optimized</span>
+              </div>
+            </div>
+
+            <div class="tab-content">
+              <div *ngIf="selectedResearchTab === 'trends'" class="tab-pane">
+                <h5>Latest Trends Analysis</h5>
+                <p>Our AI analyzes real-time YouTube trends to suggest content that resonates with current audience interests.</p>
+                <ul>
+                  <li>Trending topics and hashtags</li>
+                  <li>Popular content formats</li>
+                  <li>Emerging niches</li>
+                </ul>
+              </div>
+              <div *ngIf="selectedResearchTab === 'ai'" class="tab-pane">
+                <h5>AI-Powered Suggestions</h5>
+                <p>Advanced algorithms generate personalized video ideas based on your channel's performance and audience demographics.</p>
+                <ul>
+                  <li>Custom content recommendations</li>
+                  <li>SEO-optimized titles and descriptions</li>
+                  <li>Thumbnail design suggestions</li>
+                </ul>
+              </div>
+              <div *ngIf="selectedResearchTab === 'performance'" class="tab-pane">
+                <h5>Performance Optimization</h5>
+                <p>Ideas are optimized for maximum engagement, views, and subscriber growth using proven YouTube strategies.</p>
+                <ul>
+                  <li>High-engagement content types</li>
+                  <li>Optimal posting times</li>
+                  <li>Conversion-focused strategies</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn-save" (click)="viewDailyIdeas(); $event.stopPropagation()">
+                <i class="fa-solid fa-arrow-right"></i> View Daily Ideas
+              </button>
+              <button class="btn-cancel" (click)="toggleTask('research'); $event.stopPropagation()">
+                <i class="fa-solid fa-times"></i> Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="growth-plan-today">
+      <!-- Header -->
+      <div class="plan-header">
+        <h2>Today's Growth Plan</h2>
+        <span class="plan-count">{{ getCompletedPlansCount() }}/2</span>
+      </div>
+
+      <!-- Plan Card 1: The Key for YouTube Success -->
+      <div class="plan-card" [class.expanded]="expandedPlanId === 'success'"
+        [class.completed]="plansCompleted['success']" (click)="togglePlan('success')">
+        <div class="plan-card-header">
+          <div class="plan-badge">
+            <i class="fa-solid fa-foundation"></i>
+          </div>
+          <div class="plan-text">
+            <small>Foundations</small>
+            <h3>The Key for YouTube Success</h3>
+          </div>
+          <div class="plan-meta">
+            <span class="time-badge">15 min</span>
+            <div class="completion-badge-top" *ngIf="plansCompleted['success']">
+              <i class="fa-solid fa-check-circle"></i> Completed
+            </div>
+            <button class="expand-btn" [class.rotated]="expandedPlanId === 'success'">
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expanded Content -->
+        <div class="plan-content" *ngIf="expandedPlanId === 'success'" (click)="$event.stopPropagation()">
+          <div class="plan-description">
+            <h4>Learn the fundamentals of YouTube success</h4>
+            <p>Master the core principles that successful YouTubers use to build their channels and engage their
+              audience. This foundational course covers everything you need to know to start your YouTube journey.</p>
+            <div class="key-insight">
+              <h5><i class="fa-solid fa-brain"></i> 🧠 Iska REAL MATLAB</h5>
+              <p><strong>Ye beginner ke liye:</strong></p>
+              <ul>
+                <li>YouTube ka foundation</li>
+                <li>High-level understanding</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="plan-topics">
+            <h5>Key Topics Covered:</h5>
+            <ul>
+              <li><i class="fa-solid fa-check"></i> Understanding YouTube Algorithm</li>
+              <li><i class="fa-solid fa-check"></i> Creating Compelling Thumbnails</li>
+              <li><i class="fa-solid fa-check"></i> Writing Effective Titles & Descriptions</li>
+              <li><i class="fa-solid fa-check"></i> Video SEO Optimization</li>
+              <li><i class="fa-solid fa-check"></i> Audience Retention Strategies</li>
+              <li><i class="fa-solid fa-check"></i> Building Community Engagement</li>
+            </ul>
+          </div>
+
+          <!-- Interactive Learning Content -->
+          <div class="interactive-content" *ngIf="learningStarted['success']">
+            <div class="lesson-section">
+              <h5><i class="fa-solid fa-video"></i> Lesson: YouTube Success Fundamentals</h5>
+              <div class="video-placeholder">
+                <i class="fa-solid fa-play-circle"></i>
+                <p>Watch: "YouTube Algorithm & Success Principles"</p>
+                <small>Duration: 8 minutes</small>
+              </div>
+            </div>
+
+            <div class="ai-task-section">
+              <h5><i class="fa-solid fa-lightbulb"></i> AI Goal Setting</h5>
+              <p>Define your specific YouTube growth goal to get personalized recommendations:</p>
+              <textarea
+                [(ngModel)]="youtubeGoal"
+                placeholder="e.g., Reach 10,000 subscribers in 6 months by posting 2 tech review videos per week..."
+                rows="4"
+                class="audit-textarea">
+              </textarea>
+            </div>
+
+            <div class="quiz-section" *ngIf="showQuiz">
+              <h5><i class="fa-solid fa-brain"></i> Knowledge Check</h5>
+              <div class="quiz-question">
+                <p><strong>Question 1:</strong> What does CTR stand for in YouTube context?</p>
+                <div class="quiz-options">
+                  <label><input type="radio" name="q1" value="a" [(ngModel)]="quizAnswers['q1']"> Click-Through Rate</label>
+                  <label><input type="radio" name="q1" value="b" [(ngModel)]="quizAnswers['q1']"> Content Time Ratio</label>
+                  <label><input type="radio" name="q1" value="c" [(ngModel)]="quizAnswers['q1']"> Channel Traffic Rating</label>
+                </div>
+              </div>
+              <div class="quiz-question">
+                <p><strong>Question 2:</strong> Which factor is MOST important for YouTube SEO?</p>
+                <div class="quiz-options">
+                  <label><input type="radio" name="q2" value="a" [(ngModel)]="quizAnswers['q2']"> Video length</label>
+                  <label><input type="radio" name="q2" value="b" [(ngModel)]="quizAnswers['q2']"> Keyword-rich titles and descriptions</label>
+                  <label><input type="radio" name="q2" value="c" [(ngModel)]="quizAnswers['q2']"> Background music</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="plan-actions">
+            <button class="btn-start" (click)="startInteractiveLearning('success'); $event.stopPropagation()" *ngIf="!learningStarted['success'] || plansCompleted['success']">
+              <i class="fa-solid fa-play"></i> {{ plansCompleted['success'] ? 'Start Learning Again' : 'Start Learning' }}
+            </button>
+            <button class="btn-quiz" (click)="takeQuiz(); $event.stopPropagation()" *ngIf="learningStarted['success'] && !showQuiz && !plansCompleted['success']">
+              <i class="fa-solid fa-question"></i> Take Quiz
+            </button>
+            <button class="btn-complete" (click)="markPlanCompleted('success'); $event.stopPropagation()" [disabled]="!canCompletePlan('success')" *ngIf="learningStarted['success'] && !plansCompleted['success']">
+              <i class="fa-solid fa-check"></i> Mark as Completed
+            </button>
+            <button class="btn-close" (click)="togglePlan('success'); $event.stopPropagation()">
+              <i class="fa-solid fa-times"></i> Close
+            </button>
+          </div>
+        </div>
+
+      <!-- Plan Card 2: Winning on YouTube -->
+      <div class="plan-card" [class.locked]="!plansCompleted['success'] && !unlockWinningPlan" [class.expanded]="expandedPlanId === 'winning'"
+        [class.completed]="plansCompleted['winning']" (click)="togglePlan('winning')">
+        <div class="plan-card-header">
+          <div class="plan-badge" [class.locked-badge]="!plansCompleted['success'] && !unlockWinningPlan">
+            <i class="fa-solid fa-crown"></i>
+          </div>
+          <div class="plan-text">
+            <small>Foundations</small>
+            <h3>Winning on YouTube</h3>
+          </div>
+          <div class="plan-meta">
+            <span class="time-badge" [class.locked-time]="!plansCompleted['success'] && !unlockWinningPlan">18 min</span>
+            <span class="lock-badge" *ngIf="!plansCompleted['success'] && !unlockWinningPlan">
+              <i class="fa-solid fa-lock"></i> Complete first course
+            </span>
+          </div>
+        </div>
+
+        <!-- Locked Overlay -->
+        <div class="locked-overlay" *ngIf="!plansCompleted['success'] && !unlockWinningPlan">
+          <div class="lock-content">
+            <i class="fa-solid fa-lock"></i>
+            <h4>Unlock After Completing</h4>
+            <p>"The Key for YouTube Success"</p>
+          </div>
+        </div>
+
+        <!-- Expanded Content (when unlocked) -->
+        <div class="plan-content" *ngIf="expandedPlanId === 'winning' && (plansCompleted['success'] || unlockWinningPlan)" (click)="$event.stopPropagation()">
+          <div class="plan-description">
+            <h4>Advanced strategies to dominate YouTube</h4>
+            <p>Take your YouTube channel to the next level with advanced growth strategies, monetization techniques, and
+              proven methods used by top creators. Learn how to scale your audience and maximize earnings.</p>
+          </div>
+
+          <div class="plan-topics">
+            <h5>Key Topics Covered:</h5>
+            <ul>
+              <li><i class="fa-solid fa-check"></i> Advanced Analytics Interpretation</li>
+              <li><i class="fa-solid fa-check"></i> Collaboration Strategies</li>
+              <li><i class="fa-solid fa-check"></i> Monetization & Revenue Optimization</li>
+              <li><i class="fa-solid fa-check"></i> Building a Sustainable Content Calendar</li>
+              <li><i class="fa-solid fa-check"></i> Advanced SEO & Keyword Research</li>
+              <li><i class="fa-solid fa-check"></i> Converting Viewers to Loyal Subscribers</li>
+            </ul>
+          </div>
+
+          <!-- Interactive Learning Content -->
+          <div class="interactive-content" *ngIf="learningStarted['winning']">
+            <div class="lesson-section">
+              <h5><i class="fa-solid fa-video"></i> Advanced Lesson: Scaling Your Channel</h5>
+              <div class="video-placeholder">
+                <i class="fa-solid fa-play-circle"></i>
+                <p>Watch: "Advanced Growth Strategies for YouTube Creators"</p>
+                <small>Duration: 12 minutes</small>
+              </div>
+            </div>
+
+            <div class="ai-task-section">
+              <h5><i class="fa-solid fa-robot"></i> AI Channel Audit</h5>
+              <p>Analyze your current channel performance and get personalized recommendations:</p>
+              <textarea
+                [(ngModel)]="channelAudit"
+                placeholder="Describe your channel: niche, subscriber count, average views, content style, etc."
+                rows="4"
+                class="audit-textarea"></textarea>
+              <button class="btn-audit" (click)="generateAudit(); $event.stopPropagation()" [disabled]="!channelAudit.trim()">
+                <i class="fa-solid fa-magic"></i> Generate Audit Report
+              </button>
+              <div class="audit-results" *ngIf="auditResults">
+                <h6>Audit Results:</h6>
+                <div class="audit-content">{{ auditResults }}</div>
+              </div>
+            </div>
+
+            <div class="strategy-section">
+              <h5><i class="fa-solid fa-lightbulb"></i> Strategy Generator</h5>
+              <p>Generate a 30-day growth plan for your channel:</p>
+              <div class="strategy-inputs">
+                <input type="text" [(ngModel)]="strategyGoal" placeholder="Your growth goal (e.g., 10K subscribers)" class="strategy-input">
+                <input type="text" [(ngModel)]="strategyNiche" placeholder="Your content niche" class="strategy-input">
+              </div>
+              <button class="btn-strategy" (click)="generateStrategy(); $event.stopPropagation()" [disabled]="!strategyGoal.trim() || !strategyNiche.trim()">
+                <i class="fa-solid fa-rocket"></i> Generate Growth Strategy
+              </button>
+              <div class="strategy-results" *ngIf="strategyResults">
+                <h6>Your 30-Day Growth Plan:</h6>
+                <div class="strategy-content">{{ strategyResults }}</div>
+              </div>
+            </div>
+
+            <div class="quiz-section" *ngIf="showQuiz">
+              <h5><i class="fa-solid fa-brain"></i> Knowledge Check</h5>
+              <div class="quiz-question">
+                <p><strong>Question 1:</strong> What is the most effective way to convert viewers to subscribers?</p>
+                <div class="quiz-options">
+                  <label><input type="radio" name="winning_q1" value="a" [(ngModel)]="quizAnswers['winning_q1']"> End screen cards only</label>
+                  <label><input type="radio" name="winning_q1" value="b" [(ngModel)]="quizAnswers['winning_q1']"> Strong call-to-action in description</label>
+                  <label><input type="radio" name="winning_q1" value="c" [(ngModel)]="quizAnswers['winning_q1']"> Both end screens and CTAs</label>
+                </div>
+              </div>
+              <div class="quiz-question">
+                <p><strong>Question 2:</strong> Which metric is most important for monetization eligibility?</p>
+                <div class="quiz-options">
+                  <label><input type="radio" name="winning_q2" value="a" [(ngModel)]="quizAnswers['winning_q2']"> 1,000 subscribers</label>
+                  <label><input type="radio" name="winning_q2" value="b" [(ngModel)]="quizAnswers['winning_q2']"> 4,000 watch hours</label>
+                  <label><input type="radio" name="winning_q2" value="c" [(ngModel)]="quizAnswers['winning_q2']"> Both are required</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="plan-actions">
+            <button class="btn-start" (click)="startInteractiveLearning('winning'); $event.stopPropagation()" [disabled]="plansCompleted['winning']" *ngIf="!learningStarted['winning']">
+              <i class="fa-solid fa-play"></i> Start Advanced Course
+            </button>
+            <button class="btn-quiz" (click)="takeQuiz(); $event.stopPropagation()" *ngIf="learningStarted['winning'] && !showQuiz && !plansCompleted['winning']">
+              <i class="fa-solid fa-question"></i> Take Quiz
+            </button>
+            <button class="btn-complete" (click)="markPlanCompleted('winning'); $event.stopPropagation()" [disabled]="!canCompletePlan('winning')" *ngIf="learningStarted['winning'] && !plansCompleted['winning']">
+              <i class="fa-solid fa-check"></i> Mark as Completed
+            </button>
+            <button class="btn-close" (click)="togglePlan('winning'); $event.stopPropagation()">
+              <i class="fa-solid fa-times"></i> Close
+            </button>
+          </div>
+        </div>
+
+        <!-- Completed Indicator -->
+        <div class="completion-badge" *ngIf="plansCompleted['winning']">
+          <i class="fa-solid fa-check-circle"></i> Completed
+        </div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="!isMobile" class="stats-monetization">
+    <!-- Channel Stats Box -->
+    <div class="stats-box-container">
+      <div class="stats-header">
+        <h3>Channel Stats</h3>
+        <div class="time-period">
+          <select id="timePeriod" [(ngModel)]="statsPeriod" (change)="onStatsPeriodChange(statsPeriod)">
+            <option [value]="'7d'">Last 7 days</option>
+            <option [value]="'30d'">Last 30 days</option>
+            <option [value]="'90d'">Last 90 days</option>
+            <option [value]="'lifetime'">Lifetime</option>
+          </select>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card views-card">
+          <div class="stat-icon"><i class="fas fa-eye"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Views</span>
+            <span class="stat-value">{{ getStatViews() | number }}</span>
+            <span class="stat-change"><i class="fas fa-arrow-up"></i> <!-- dummy change --></span>
+          </div>
+        </div>
+        <div class="stat-card subscribers-card">
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Subscribers</span>
+            <span class="stat-value">{{ getStatSubscribers() | number }}</span>
+            <span class="stat-change"><i class="fas fa-arrow-up"></i> <!-- dummy change --></span>
+          </div>
+        </div>
+        <div class="stat-card watchtime-card">
+          <div class="stat-icon"><i class="fas fa-hourglass-end"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Watch Time</span>
+            <span class="stat-value">{{ getStatWatchTime() | number }} h</span>
+            <span class="stat-change"><i class="fas fa-arrow-up"></i> <!-- dummy change --></span>
+          </div>
+        </div>
+        <div class="stat-card retention-card">
+          <div class="stat-icon"><i class="fas fa-chart-pie"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Retention</span>
+            <span class="stat-value">{{ getStatRetention() }}%</span>
+            <span class="stat-change trending"><i class="fas fa-check-circle"></i> Healthy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Monetization Box -->
+    <div class="stats-box">
+      <h3>Monetization</h3>
+      <div class="monetization-item">
+        <span class="monet-label">Subscribers:</span>
+        <span class="monet-value">{{totalSubscriber}}/1000</span>
+        <div class="progress-bar">
+          <progress value={{totalSubscriber}} max="1000"></progress>
+        </div>
+      </div>
+
+      <div class="monetization-item">
+        <span class="monet-label">Watch time (h):</span>
+        <span class="monet-value">0/4000</span>
+        <div class="progress-bar">
+          <progress value="0" max="4000"></progress>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- Right Side -->
+    <div class="keyword-dashboard">
+
+      <aside class="subscribers-overview">
+        <h3>Subscribers Overview</h3>
+
+        <div class="boost-card">
+          <p>Want to see your best time to publish?</p>
+          <button class="unlock-btn" (click)="navigateToPricing()">Unlock With Boost</button>
+        </div>
+
+        <div class="boost-card">
+          <p>Get access to top videos and top channels watched by your subscribers</p>
+          <button class="unlock-btn" (click)="navigateToPricing()">Unlock With Boost</button>
+        </div>
+      </aside>
+    </div>
+
+
+
+    <div class="competitors-box">
+      <h3>Competitors</h3>
+
+      <div class="competitors-content">
+        <!-- Dropdown -->
+        <div class="dropdown">
+          <select [(ngModel)]="competitorsPeriod" (change)="changeCompetitorsPeriod(competitorsPeriod)">
+            <option value="views7d">7 Day Views</option>
+            <option value="views30d">30 Day Views</option>
+            <option value="views90d">90 Day Views</option>
+            <option value="viewsLifetime">Lifetime Views</option>
+          </select>
+        </div>
+
+        <!-- Competitor list -->
+        <div class="competitors-list" *ngIf="competitors.length > 0">
+          <div class="competitor-item" *ngFor="let comp of getSortedCompetitors()">
+            <div class="comp-avatar">{{ comp.avatar }}</div>
+            <div class="comp-info">
+              <div class="comp-name">{{ comp.name }}</div>
+              <div class="comp-meta">{{ comp.subscribers | number }} subs • {{ getCompetitorGrowth(comp) > 0 ? '+' : ''
+                }}{{ getCompetitorGrowth(comp) }}%</div>
+            </div>
+            <div class="comp-actions">
+              <button class="comp-btn" (click)="openCompare(comp)">Compare</button>
+              <button class="comp-btn primary" (click)="openView(comp)">View</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <p class="no-competitors" *ngIf="competitors.length === 0">No Competitors Added</p>
+
+        <!-- Primary actions -->
+        <div style="display:flex; gap:8px; margin-top:12px">
+          <button class="comp-btn">Add Competitor</button>
+          <button class="comp-btn primary" (click)="showViewModal = true; selectedCompetitor = null">View All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- View All Competitors Modal -->
+    <div class="modal-overlay" *ngIf="showViewModal && selectedCompetitor === null" (click)="closeViewModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>All Competitors</h2>
+          <button class="modal-close" (click)="closeViewModal()">
+            <i class="fa-solid fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="competitor-table">
+            <div class="table-header">
+              <div class="col col-name">Channel Name</div>
+              <div class="col col-subs">Subscribers</div>
+              <div class="col col-views">Views ({{ competitorsPeriod === 'views7d' ? '7D' : competitorsPeriod ===
+                'views30d' ? '30D' : competitorsPeriod === 'views90d' ? '90D' : 'Lifetime' }})</div>
+              <div class="col col-growth">Growth</div>
+              <div class="col col-actions">Actions</div>
+            </div>
+            <div class="table-row" *ngFor="let comp of getSortedCompetitors()">
+              <div class="col col-name">
+                <div style="font-weight:700">{{ comp.name }}</div>
+              </div>
+              <div class="col col-subs">{{ comp.subscribers | number }}</div>
+              <div class="col col-views">{{ getCompetitorValue(comp) | number }}</div>
+              <div class="col col-growth"
+                [ngClass]="{'positive': getCompetitorGrowth(comp) > 0, 'negative': getCompetitorGrowth(comp) < 0}">
+                {{ getCompetitorGrowth(comp) > 0 ? '+' : '' }}{{ getCompetitorGrowth(comp) }}%
+              </div>
+              <div class="col col-actions">
+                <button class="comp-btn" (click)="openCompare(comp)">Compare</button>
+                <button class="comp-btn primary" (click)="openView(comp)">View</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View Competitor Details Modal -->
+    <div class="modal-overlay" *ngIf="showViewModal && selectedCompetitor !== null" (click)="closeViewModal()">
+      <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>{{ selectedCompetitor.name }}</h2>
+          <button class="modal-close" (click)="closeViewModal()">
+            <i class="fa-solid fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="comp-details-grid">
+            <div class="detail-card">
+              <span class="detail-label">Subscribers</span>
+              <span class="detail-value">{{ selectedCompetitor.subscribers | number }}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">7-Day Views</span>
+              <span class="detail-value">{{ selectedCompetitor.views7d | number }}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">30-Day Views</span>
+              <span class="detail-value">{{ selectedCompetitor.views30d | number }}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">90-Day Views</span>
+              <span class="detail-value">{{ selectedCompetitor.views90d | number }}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">Lifetime Views</span>
+              <span class="detail-value">{{ selectedCompetitor.viewsLifetime | number }}</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">7-Day Growth</span>
+              <span class="detail-value"
+                [ngClass]="{'positive': selectedCompetitor.growth7d > 0, 'negative': selectedCompetitor.growth7d < 0}">
+                {{ selectedCompetitor.growth7d > 0 ? '+' : '' }}{{ selectedCompetitor.growth7d }}%
+              </span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-label">30-Day Growth</span>
+              <span class="detail-value"
+                [ngClass]="{'positive': selectedCompetitor.growth30d > 0, 'negative': selectedCompetitor.growth30d < 0}">
+                {{ selectedCompetitor.growth30d > 0 ? '+' : '' }}{{ selectedCompetitor.growth30d }}%
+              </span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="comp-btn primary" (click)="openCompare(selectedCompetitor)">Compare with Another</button>
+            <button class="comp-btn" (click)="closeViewModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compare Competitors Modal -->
+    <div class="modal-overlay" *ngIf="showCompareModal && selectedCompetitor !== null" (click)="closeCompareModal()">
+      <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>Compare Competitors</h2>
+          <button class="modal-close" (click)="closeCompareModal()">
+            <i class="fa-solid fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="compare-grid">
+            <div class="compare-col">
+              <h3>{{ selectedCompetitor.name }}</h3>
+              <div class="compare-metric">
+                <span class="label">Subscribers</span>
+                <span class="value">{{ selectedCompetitor.subscribers | number }}</span>
+              </div>
+              <div class="compare-metric">
+                <span class="label">7-Day Views</span>
+                <span class="value">{{ selectedCompetitor.views7d | number }}</span>
+              </div>
+              <div class="compare-metric">
+                <span class="label">30-Day Views</span>
+                <span class="value">{{ selectedCompetitor.views30d | number }}</span>
+              </div>
+              <div class="compare-metric">
+                <span class="label">90-Day Views</span>
+                <span class="value">{{ selectedCompetitor.views90d | number }}</span>
+              </div>
+              <div class="compare-metric">
+                <span class="label">Lifetime Views</span>
+                <span class="value">{{ selectedCompetitor.viewsLifetime | number }}</span>
+              </div>
+              <div class="compare-metric">
+                <span class="label">7-Day Growth</span>
+                <span class="value"
+                  [ngClass]="{'positive': selectedCompetitor.growth7d > 0, 'negative': selectedCompetitor.growth7d < 0}">
+                  {{ selectedCompetitor.growth7d > 0 ? '+' : '' }}{{ selectedCompetitor.growth7d }}%
+                </span>
+              </div>
+            </div>
+
+            <div class="compare-vs">VS</div>
+
+            <div class="compare-col">
+              <div>
+                <label>Compare with:</label>
+                <select [(ngModel)]="compareWith" class="compare-select">
+                  <option [ngValue]="null">Select a competitor...</option>
+                  <option *ngFor="let comp of competitors" [ngValue]="comp"
+                    [disabled]="comp.id === selectedCompetitor.id">
+                    {{ comp.name }}
+                  </option>
+                </select>
+              </div>
+              <div *ngIf="compareWith">
+                <h3>{{ compareWith.name }}</h3>
+                <div class="compare-metric">
+                  <span class="label">Subscribers</span>
+                  <span class="value">{{ compareWith.subscribers | number }}</span>
+                </div>
+                <div class="compare-metric">
+                  <span class="label">7-Day Views</span>
+                  <span class="value">{{ compareWith.views7d | number }}</span>
+                </div>
+                <div class="compare-metric">
+                  <span class="label">30-Day Views</span>
+                  <span class="value">{{ compareWith.views30d | number }}</span>
+                </div>
+                <div class="compare-metric">
+                  <span class="label">90-Day Views</span>
+                  <span class="value">{{ compareWith.views90d | number }}</span>
+                </div>
+                <div class="compare-metric">
+                  <span class="label">Lifetime Views</span>
+                  <span class="value">{{ compareWith.viewsLifetime | number }}</span>
+                </div>
+                <div class="compare-metric">
+                  <span class="label">7-Day Growth</span>
+                  <span class="value"
+                    [ngClass]="{'positive': compareWith.growth7d > 0, 'negative': compareWith.growth7d < 0}">
+                    {{ compareWith.growth7d > 0 ? '+' : '' }}{{ compareWith.growth7d }}%
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="comp-btn primary" [disabled]="!compareWith" (click)="compareWith = null">Reset
+              Comparison</button>
+            <button class="comp-btn" (click)="closeCompareModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- Mobile-only layout (expanded) -->
+<ng-container *ngIf="isMobile">
+  <app-dashboardheader></app-dashboardheader>
+
+  <div class="mobile-dashboard-container">
+    <div class="mobile-content">
+      <h1 class="mobile-title">Trending Today</h1>
+
+      <!-- Top action cards (stacked) -->
+      <div class="mobile-cards-container">
+        <div class="mobile-card">
+          <div class="icon-wrapper gradient-orange"><i class="fa-solid fa-fire-flame-curved"></i></div>
+          <h3>Find Trending Today</h3>
+          <div class="badge-floating trending">Live Trends 📈</div>
+          <button class="btn-glow" (click)="navigateToTrendingToady()">Explore Now</button>
+        </div>
+
+        <div class="mobile-card">
+          <div class="icon-wrapper gradient-purple"><i class="fa-solid fa-lightbulb"></i></div>
+          <h3>Get Video Ideas</h3>
+          <div class="badge-floating ai">Smart Ideas 💡</div>
+          <button class="btn-glow" (click)="navigateToGenerateIdeas()">Generate Ideas</button>
+        </div>
+
+        <div class="mobile-card">
+          <div class="icon-wrapper gradient-blue"><i class="fa-solid fa-video"></i></div>
+          <h3>Optimize Your Videos</h3>
+          <div class="badge-floating analysis">Pro Analysis 🔍</div>
+          <button class="btn-glow" (click)="navigateToOptimizepage()">Analyze Videos</button>
+        </div>
+
+        <div class="mobile-card">
+          <div class="icon-wrapper gradient-green"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <h3>Generate Content</h3>
+          <div class="badge-floating instant">Auto Generate 🚀</div>
+          <button class="btn-glow" (click)="navigateToGenerateContentpage()">Start Creating</button>
+        </div>
+      </div>
+
+      <!-- Optimize Your Latest Video -->
+      <section class="optimize-video mobile-section">
+        <h2 class="mobileheadingClass">Optimize Your Latest Videos</h2>
+        <div *ngFor="let video of LatestVideos?.videos" class="video-card mobile-video-card">
+          <img [src]="video.videoSnippet.thumbnails.medium.url" alt="{{ video.videoSnippet.title }}">
+          <div class="video-info">
+            <h3>{{ video.videoSnippet.title }}</h3>
+            <p>Views: {{ video.viewCount }} | Likes: {{ video.likeCount }}</p>
+            <div class="tags">
+              <span class="tag">Title {{video.titleRating}}</span>
+              <span class="tag">Thumbnail {{video.thumbnailRating}}</span>
+            </div>
+          </div>
+          <button class="optimize-btn">Optimize</button>
+        </div>
+      </section>
+      <!-- Desktop copy toast (moved into desktop block further below) -->
+
+      <!-- Daily Video Ideas -->
+      <section class="daily-ideas mobile-section">
+        <h2 class="mobileheadingClass">Daily Video Ideas</h2>
+        <div *ngIf="LatestVideos?.ideas?.length">
+          <ul class="ideas-list">
+            <li *ngFor="let idea of trendingTitlesIdeas; let i = index">
+              <label>
+                <input type="checkbox" [checked]="checkedIdeaIndex===i" (change)="onIdeaCheck(idea,i,$event)" />
+                {{ idea.title }}
+              </label>
+              <span
+                class="prediction {{ idea.videoTopicRating === 'High' ? 'high' : (idea.videoTopicRating === 'Very High' ? 'very-high' : '') }}">🔥
+                {{ idea.videoTopicRating }}</span>
+            </li>
+          </ul>
+          <!-- Mobile copy toast (placed visually above footer) -->
+          <div class="idea-toast mobile" *ngIf="showIdeaToast && isMobile">{{ ideaToastMessage }}</div>
+        </div>
+        <div class="upgrade-box">
+          <p>Come back tomorrow for more ideas or upgrade to get more</p>
+          <button class="upgrade-btn" (click)="navigateToPricing()">🔓 Unlock With Boost</button>
+        </div>
+      </section>
+
+      <!-- Keyword tools (stacked) - mobile highlighted panel -->
+      <section class="keyword-section mobile-section keyword-tools-mobile">
+        <div class="kt-header">
+          <h2>Keyword Tools — Generate & Search</h2>
+          <p class="kt-sub">Quickly generate topic ideas or search keyword opportunities</p>
+        </div>
+
+        <div class="kt-row">
+          <label class="kt-label">Generate a Video Idea</label>
+          <div class="input-wrapper kt-input-wrapper">
+            <input class="kt-input" type="text" [(ngModel)]="request.title" placeholder="Enter topic or keyword..." />
+            <button class="kt-cta" [disabled]="loading" (click)="navigateToGenerateContent()">Generate</button>
+            <app-processing-bar [isProcessing]="loading" message="Generating content..."></app-processing-bar>
+          </div>
+        </div>
+
+        <div class="kt-row" style="margin-top:12px">
+          <label class="kt-label">Search a Keyword</label>
+          <div class="input-wrapper kt-input-wrapper">
+            <input class="kt-input" type="text" placeholder="Search keywords" />
+            <button class="kt-cta secondary">Search</button>
+          </div>
+        </div>
+
+        <div class="kt-row" style="margin-top:14px">
+          <label class="kt-label">Top Keyword Opportunities</label>
+          <div class="keyword-table-mobile kt-keyword-list">
+            <div *ngFor="let k of keywords" class="keyword-row kt-keyword-row">
+              <div class="keyword-left">
+                <div class="keyword-name">{{ k.keyword }}</div>
+                <div class="keyword-meta">{{ k.searchVolume }} • {{ k.competition }}</div>
+              </div>
+              <div class="keyword-score">{{ k.overall }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tasks (stacked) -->
+      <div class="tasks-container mobile-section">
+        <h2>Daily Tasks</h2>
+        <div class="task-card mobile-task" [class.expanded]="expandedTaskId === t" *ngFor="let t of ['goal','publishing','research']" (click)="toggleTask(t)">
+          <div class="task-header">
+            <div class="task-info">
+              <small>{{ t === 'goal' ? 'Personal Growth' : (t === 'publishing' ? 'Publish videos' : 'Research') }}</small>
+              <h3>{{ t === 'goal' ? (tasksCompleted['goal'] ? 'Your Goal' : 'Add Your Goal') : (t === 'publishing' ? (tasksCompleted['publishing'] ? 'Your Publishing Strategy' : 'Start publishing videos') : 'View your Daily Ideas') }}</h3>
+              <p *ngIf="t === 'goal' && tasksCompleted['goal'] && savedGoals.length" class="saved-goal-preview">{{ savedGoals[savedGoals.length - 1].length > 50 ? (savedGoals[savedGoals.length - 1] | slice:0:50) + '...' : savedGoals[savedGoals.length - 1] }}</p>
+              <p *ngIf="t === 'publishing' && tasksCompleted['publishing'] && savedPublishingStrategies.length" class="saved-goal-preview">{{ savedPublishingStrategies[savedPublishingStrategies.length - 1].length > 50 ? (savedPublishingStrategies[savedPublishingStrategies.length - 1] | slice:0:50) + '...' : savedPublishingStrategies[savedPublishingStrategies.length - 1] }}</p>
+            </div>
+            <div class="task-actions" *ngIf="t === 'goal' && tasksCompleted['goal']">
+              <button class="btn-edit" (click)="toggleTask('goal'); $event.stopPropagation()" title="Edit Goal">
+                <i class="fa-solid fa-edit"></i>
+              </button>
+              <button class="btn-delete" (click)="deleteGoal(); $event.stopPropagation()" title="Delete Goal">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            <div class="task-actions" *ngIf="t === 'publishing' && tasksCompleted['publishing']">
+              <button class="btn-edit" (click)="toggleTask('publishing'); loadPublishingStrategyForEdit(); $event.stopPropagation()" title="Edit Publishing Strategy">
+                <i class="fa-solid fa-edit"></i>
+              </button>
+              <button class="btn-delete" (click)="deletePublishingStrategy(); $event.stopPropagation()" title="Delete Publishing Strategy">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            <button class="arrow-btn" [class.rotated]="expandedTaskId === t">
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+          </div>
+
+          <!-- Expanded Content for Mobile -->
+          <div class="task-content" *ngIf="expandedTaskId === t" (click)="$event.stopPropagation()">
+            <div *ngIf="t === 'goal'" class="task-form">
+              <label>What is your YouTube growth goal?</label>
+              <textarea [(ngModel)]="userGoal"
+                placeholder="e.g., Reach 10k subscribers by Q4, Increase average views per video..." rows="4"
+                (click)="$event.stopPropagation()">
+              </textarea>
+              <div class="form-actions">
+                <button class="btn-save" (click)="saveGoal(); $event.stopPropagation()" [disabled]="!userGoal.trim()">
+                  <i class="fa-solid fa-check"></i> Save Goal
+                </button>
+                <button class="btn-cancel" (click)="cancelGoal(); $event.stopPropagation()">
+                  <i class="fa-solid fa-times"></i> Cancel
+                </button>
+              </div>
+            </div>
+
+            <div *ngIf="t === 'publishing'" class="task-form">
+              <label>Publishing Strategy</label>
+              <textarea [(ngModel)]="publishingStrategy"
+                placeholder="e.g., Upload 2 videos per week, Optimal publish time: 6 PM EST, Schedule videos in advance..." rows="4"
+                (click)="$event.stopPropagation()">
+              </textarea>
+              <div class="publishing-tips">
+                <h4>Publishing Tips:</h4>
+                <ul>
+                  <li>Consistency is key - stick to a regular schedule</li>
+                  <li>Publish at times when your audience is most active</li>
+                  <li>Use compelling titles and descriptions</li>
+                  <li>Create custom thumbnails for better CTR</li>
+                  <li>Add relevant tags and categories</li>
+                </ul>
+              </div>
+              <div class="form-actions">
+                <button class="btn-save" (click)="savePublishingStrategy(); $event.stopPropagation()" [disabled]="!publishingStrategy.trim()">
+                  <i class="fa-solid fa-check"></i> Save Strategy
+                </button>
+                <button class="btn-cancel" (click)="cancelPublishingStrategy(); $event.stopPropagation()">
+                  <i class="fa-solid fa-times"></i> Cancel
+                </button>
+              </div>
+            </div>
+
+            <div *ngIf="t === 'research'" class="research-content">
+              <h4>Your AI-Generated Video Ideas</h4>
+              <p class="info-text">Click the button below to view personalized video ideas based on trending topics and
+                your channel niche.</p>
+
+              <div class="research-tabs">
+                <div class="tab-item" [class.active]="selectedResearchTab === 'trends'" (click)="selectResearchTab('trends')">
+                  <i class="fa-solid fa-fire"></i>
+                  <span>Based on latest trends</span>
+                </div>
+                <div class="tab-item" [class.active]="selectedResearchTab === 'ai'" (click)="selectResearchTab('ai')">
+                  <i class="fa-solid fa-robot"></i>
+                  <span>AI-powered suggestions</span>
+                </div>
+                <div class="tab-item" [class.active]="selectedResearchTab === 'performance'" (click)="selectResearchTab('performance')">
+                  <i class="fa-solid fa-chart-line"></i>
+                  <span>Performance optimized</span>
+                </div>
+              </div>
+
+              <div class="tab-content">
+                <div *ngIf="selectedResearchTab === 'trends'" class="tab-pane">
+                  <h5>Latest Trends Analysis</h5>
+                  <p>Our AI analyzes real-time YouTube trends to suggest content that resonates with current audience interests.</p>
+                  <ul>
+                    <li>Trending topics and hashtags</li>
+                    <li>Popular content formats</li>
+                    <li>Emerging niches</li>
+                  </ul>
+                </div>
+                <div *ngIf="selectedResearchTab === 'ai'" class="tab-pane">
+                  <h5>AI-Powered Suggestions</h5>
+                  <p>Advanced algorithms generate personalized video ideas based on your channel's performance and audience demographics.</p>
+                  <ul>
+                    <li>Custom content recommendations</li>
+                    <li>SEO-optimized titles and descriptions</li>
+                    <li>Thumbnail design suggestions</li>
+                  </ul>
+                </div>
+                <div *ngIf="selectedResearchTab === 'performance'" class="tab-pane">
+                  <h5>Performance Optimization</h5>
+                  <p>Ideas are optimized for maximum engagement, views, and subscriber growth using proven YouTube strategies.</p>
+                  <ul>
+                    <li>High-engagement content types</li>
+                    <li>Optimal posting times</li>
+                    <li>Conversion-focused strategies</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn-save" (click)="viewDailyIdeas(); $event.stopPropagation()">
+                  <i class="fa-solid fa-arrow-right"></i> View Daily Ideas
+                </button>
+                <button class="btn-cancel" (click)="toggleTask('research'); $event.stopPropagation()">
+                  <i class="fa-solid fa-times"></i> Close
+                </button>
+              </div>
+            </div>
+
+            <div class="task-success" *ngIf="t === 'goal' && showSuccessMessage">
+              <i class="fa-solid fa-check-circle"></i> Goal saved successfully!
+            </div>
+
+            <!-- AI-Generated Suggestions for Mobile -->
+            <div class="goal-suggestions mobile" *ngIf="t === 'goal' && goalSuggestions.length > 0">
+              <h5><i class="fa-solid fa-lightbulb"></i> AI Suggestions for Your Goal</h5>
+              <ul>
+                <li *ngFor="let suggestion of goalSuggestions">
+                  <i class="fa-solid fa-arrow-right"></i> {{ suggestion }}
+                </li>
+              </ul>
+            </div>
+
+            <div class="task-success" *ngIf="t === 'publishing' && tasksCompleted['publishing']">
+              <i class="fa-solid fa-check-circle"></i> Publishing strategy saved!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Growth Plan Today - Mobile -->
+      <div class="growth-plan-today mobile-section">
+        <!-- Header -->
+        <div class="plan-header">
+          <h2>Today's Growth Plan</h2>
+          <span class="plan-count">{{ getCompletedPlansCount() }}/2</span>
+        </div>
+
+        <!-- Plan Card 1: The Key for YouTube Success -->
+        <div class="plan-card" [class.expanded]="expandedPlanId === 'success'"
+          [class.completed]="plansCompleted['success']" (click)="togglePlan('success')">
+          <div class="plan-card-header">
+            <div class="plan-badge">
+              <i class="fa-solid fa-foundation"></i>
+            </div>
+            <div class="plan-text">
+              <small>Foundations</small>
+              <h3>The Key for YouTube Success</h3>
+            </div>
+            <div class="plan-meta">
+              <span class="time-badge">15 min</span>
+              <div class="completion-badge-top" *ngIf="plansCompleted['success']">
+                <i class="fa-solid fa-check-circle"></i> Completed
+              </div>
+              <button class="expand-btn" [class.rotated]="expandedPlanId === 'success'">
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Expanded Content -->
+          <div class="plan-content" *ngIf="expandedPlanId === 'success'">
+            <div class="plan-description">
+              <h4>Learn the fundamentals of YouTube success</h4>
+              <p>Master the core principles that successful YouTubers use to build their channels and engage their
+                audience. This foundational course covers everything you need to know to start your YouTube journey.</p>
+              <div class="key-insight">
+                <h5><i class="fa-solid fa-brain"></i> 🧠 Iska REAL MATLAB</h5>
+                <p><strong>Ye beginner ke liye:</strong></p>
+                <ul>
+                  <li>YouTube ka foundation</li>
+                  <li>High-level understanding</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="plan-topics">
+              <h5>Key Topics Covered:</h5>
+              <ul>
+                <li><i class="fa-solid fa-check"></i> Understanding YouTube Algorithm</li>
+                <li><i class="fa-solid fa-check"></i> Creating Compelling Thumbnails</li>
+                <li><i class="fa-solid fa-check"></i> Writing Effective Titles & Descriptions</li>
+                <li><i class="fa-solid fa-check"></i> Video SEO Optimization</li>
+                <li><i class="fa-solid fa-check"></i> Audience Retention Strategies</li>
+                <li><i class="fa-solid fa-check"></i> Building Community Engagement</li>
+              </ul>
+            </div>
+
+            <!-- Interactive Learning Content -->
+            <div class="interactive-content" *ngIf="learningStarted['success']">
+              <div class="lesson-section">
+                <h5><i class="fa-solid fa-video"></i> Lesson: YouTube Success Fundamentals</h5>
+                <div class="video-placeholder">
+                  <i class="fa-solid fa-play-circle"></i>
+                  <p>Watch: "YouTube Algorithm & Success Principles"</p>
+                  <small>Duration: 8 minutes</small>
+                </div>
+              </div>
+
+              <div class="ai-task-section">
+                <h5><i class="fa-solid fa-lightbulb"></i> AI Goal Setting</h5>
+                <p>Define your specific YouTube growth goal to get personalized recommendations:</p>
+                <textarea
+                  [(ngModel)]="youtubeGoal"
+                  placeholder="e.g., Reach 10,000 subscribers in 6 months by posting 2 tech review videos per week..."
+                  rows="4"
+                  class="audit-textarea">
+                </textarea>
+              </div>
+
+              <div class="quiz-section" *ngIf="showQuiz">
+                <h5><i class="fa-solid fa-brain"></i> Knowledge Check</h5>
+                <div class="quiz-question">
+                  <p><strong>Question 1:</strong> What does CTR stand for in YouTube context?</p>
+                  <div class="quiz-options">
+                    <label><input type="radio" name="q1" value="a" [(ngModel)]="quizAnswers['q1']"> Click-Through Rate</label>
+                    <label><input type="radio" name="q1" value="b" [(ngModel)]="quizAnswers['q1']"> Content Time Ratio</label>
+                    <label><input type="radio" name="q1" value="c" [(ngModel)]="quizAnswers['q1']"> Channel Traffic Rating</label>
+                  </div>
+                </div>
+                <div class="quiz-question">
+                  <p><strong>Question 2:</strong> Which factor is MOST important for YouTube SEO?</p>
+                  <div class="quiz-options">
+                    <label><input type="radio" name="q2" value="a" [(ngModel)]="quizAnswers['q2']"> Video length</label>
+                    <label><input type="radio" name="q2" value="b" [(ngModel)]="quizAnswers['q2']"> Keyword-rich titles and descriptions</label>
+                    <label><input type="radio" name="q2" value="c" [(ngModel)]="quizAnswers['q2']"> Background music</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="plan-actions">
+              <button class="btn-start" (click)="startInteractiveLearning('success'); $event.stopPropagation()" *ngIf="!learningStarted['success'] || plansCompleted['success']">
+                <i class="fa-solid fa-play"></i> {{ plansCompleted['success'] ? 'Start Learning Again' : 'Start Learning' }}
+              </button>
+              <button class="btn-quiz" (click)="takeQuiz(); $event.stopPropagation()" *ngIf="learningStarted['success'] && !showQuiz && !plansCompleted['success']">
+                <i class="fa-solid fa-question"></i> Take Quiz
+              </button>
+              <button class="btn-complete" (click)="markPlanCompleted('success'); $event.stopPropagation()" [disabled]="!canCompletePlan('success')" *ngIf="learningStarted['success'] && !plansCompleted['success']">
+                <i class="fa-solid fa-check"></i> Mark as Completed
+              </button>
+              <button class="btn-close" (click)="togglePlan('success'); $event.stopPropagation()">
+                <i class="fa-solid fa-times"></i> Close
+              </button>
+            </div>
+          </div>
+
+          <!-- Completed Indicator -->
+          <div class="completion-badge" *ngIf="plansCompleted['success']">
+            <i class="fa-solid fa-check-circle"></i> Completed
+          </div>
+        </div>
+
+        <!-- Plan Card 2: Winning on YouTube -->
+        <div class="plan-card" [class.locked]="!plansCompleted['success'] && !unlockWinningPlan" [class.expanded]="expandedPlanId === 'winning'"
+          [class.completed]="plansCompleted['winning']" (click)="togglePlan('winning')">
+          <div class="plan-card-header">
+            <div class="plan-badge" [class.locked-badge]="!plansCompleted['success'] && !unlockWinningPlan">
+              <i class="fa-solid fa-crown"></i>
+            </div>
+            <div class="plan-text">
+              <small>Foundations</small>
+              <h3>Winning on YouTube</h3>
+            </div>
+            <div class="plan-meta">
+              <span class="time-badge" [class.locked-time]="!plansCompleted['success'] && !unlockWinningPlan">18 min</span>
+              <span class="lock-badge" *ngIf="!plansCompleted['success'] && !unlockWinningPlan">
+                <i class="fa-solid fa-lock"></i> Complete first course
+              </span>
+              <button class="expand-btn" [class.rotated]="expandedPlanId === 'winning'" *ngIf="plansCompleted['success'] || unlockWinningPlan">
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Locked Overlay -->
+          <div class="locked-overlay" *ngIf="!plansCompleted['success'] && !unlockWinningPlan">
+            <div class="lock-content">
+              <i class="fa-solid fa-lock"></i>
+              <h4>Unlock After Completing</h4>
+              <p>"The Key for YouTube Success"</p>
+            </div>
+          </div>
+
+          <!-- Expanded Content (when unlocked) -->
+          <div class="plan-content" *ngIf="expandedPlanId === 'winning' && (plansCompleted['success'] || unlockWinningPlan)" (click)="$event.stopPropagation()">
+            <div class="plan-description">
+              <h4>Advanced strategies to dominate YouTube</h4>
+              <p>Take your YouTube channel to the next level with advanced growth strategies, monetization techniques, and
+                proven methods used by top creators. Learn how to scale your audience and maximize earnings.</p>
+            </div>
+
+            <div class="plan-topics">
+              <h5>Key Topics Covered:</h5>
+              <ul>
+                <li><i class="fa-solid fa-check"></i> Advanced Analytics Interpretation</li>
+                <li><i class="fa-solid fa-check"></i> Collaboration Strategies</li>
+                <li><i class="fa-solid fa-check"></i> Monetization & Revenue Optimization</li>
+                <li><i class="fa-solid fa-check"></i> Building a Sustainable Content Calendar</li>
+                <li><i class="fa-solid fa-check"></i> Advanced SEO & Keyword Research</li>
+                <li><i class="fa-solid fa-check"></i> Converting Viewers to Loyal Subscribers</li>
+              </ul>
+            </div>
+
+            <div class="plan-progress">
+              <h5>Your Progress</h5>
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="progressPercentage['winning']"></div>
+              </div>
+              <span class="progress-text">{{ getProgressStatus('winning') }}</span>
+            </div>
+
+            <div class="plan-actions">
+              <button class="btn-start" (click)="startLearning('winning'); $event.stopPropagation()" [disabled]="plansCompleted['winning'] || (!plansCompleted['success'] && !unlockWinningPlan)">
+                <i class="fa-solid fa-play"></i> Start Advanced Course
+              </button>
+              <button class="btn-close" (click)="togglePlan('winning'); $event.stopPropagation()">
+                <i class="fa-solid fa-times"></i> Close
+              </button>
+            </div>
+          </div>
+
+          <!-- Completed Indicator -->
+          <div class="completion-badge" *ngIf="plansCompleted['winning']">
+            <i class="fa-solid fa-check-circle"></i> Completed
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Channel Stats (full stacked) -->
+      <div class="mobile-stats mobile-section">
+        <h2>Channel Stats</h2>
+        <div class="stat-row">
+          <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-eye"></i></div>
+            <div>
+              <div class="stat-label">Views</div>
+              <div class="stat-value">{{ getStatViews() | number }}</div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div>
+              <div class="stat-label">Subscribers</div>
+              <div class="stat-value">{{ getStatSubscribers() | number }}</div>
+            </div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-hourglass-end"></i></div>
+            <div>
+              <div class="stat-label">Watch Time</div>
+              <div class="stat-value">{{ getStatWatchTime() | number }} h</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Competitors (stacked) -->
+      <div class="competitors-box" style="width: auto !important; margin-bottom: 80px;">
+        <h3>Competitors</h3>
+
+        <div class="competitors-content">
+          <!-- Dropdown -->
+          <div class="dropdown">
+            <select [(ngModel)]="competitorsPeriod" (change)="changeCompetitorsPeriod(competitorsPeriod)">
+              <option value="views7d">7 Day Views</option>
+              <option value="views30d">30 Day Views</option>
+              <option value="views90d">90 Day Views</option>
+              <option value="viewsLifetime">Lifetime Views</option>
+            </select>
+          </div>
+
+          <!-- Competitor list -->
+          <div class="competitors-list" *ngIf="competitors.length > 0">
+            <div class="competitor-item" *ngFor="let comp of getSortedCompetitors()">
+              <div class="comp-avatar">{{ comp.avatar }}</div>
+              <div class="comp-info">
+                <div class="comp-name">{{ comp.name }}</div>
+                <div class="comp-meta">{{ comp.subscribers | number }} subs • {{ getCompetitorGrowth(comp) > 0 ? '+' :
+                  ''
+                  }}{{ getCompetitorGrowth(comp) }}%</div>
+              </div>
+              <div class="comp-actions">
+                <button class="comp-btn" (click)="openCompare(comp)">Compare</button>
+                <button class="comp-btn primary" (click)="openView(comp)">View</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty state -->
+          <p class="no-competitors" *ngIf="competitors.length === 0">No Competitors Added</p>
+
+          <!-- Primary actions -->
+          <div style="display:flex; gap:8px; margin-top:12px">
+            <button class="comp-btn">Add Competitor</button>
+            <button class="comp-btn primary" (click)="showViewModal = true; selectedCompetitor = null">View All</button>
+          </div>
+        </div>
+      </div>
+      <!-- View All Competitors Modal -->
+      <div class="modal-overlay" *ngIf="showViewModal && selectedCompetitor === null" (click)="closeViewModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h2>All Competitors</h2>
+            <button class="modal-close" (click)="closeViewModal()">
+              <i class="fa-solid fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="competitor-table">
+              <div class="table-header">
+                <div class="col col-name">Channel Name</div>
+                <div class="col col-subs">Subscribers</div>
+                <div class="col col-views">Views ({{ competitorsPeriod === 'views7d' ? '7D' : competitorsPeriod ===
+                  'views30d' ? '30D' : competitorsPeriod === 'views90d' ? '90D' : 'Lifetime' }})</div>
+                <div class="col col-growth">Growth</div>
+                <div class="col col-actions">Actions</div>
+              </div>
+              <div class="table-row" *ngFor="let comp of getSortedCompetitors()">
+                <div class="col col-name">
+                  <div style="font-weight:700">{{ comp.name }}</div>
+                </div>
+                <div class="col col-subs">{{ comp.subscribers | number }}</div>
+                <div class="col col-views">{{ getCompetitorValue(comp) | number }}</div>
+                <div class="col col-growth"
+                  [ngClass]="{'positive': getCompetitorGrowth(comp) > 0, 'negative': getCompetitorGrowth(comp) < 0}">
+                  {{ getCompetitorGrowth(comp) > 0 ? '+' : '' }}{{ getCompetitorGrowth(comp) }}%
+                </div>
+                <div class="col col-actions">
+                  <button class="comp-btn" (click)="openCompare(comp)">Compare</button>
+                  <button class="comp-btn primary" (click)="openView(comp)">View</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- View Competitor Details Modal -->
+      <div class="modal-overlay" *ngIf="showViewModal && selectedCompetitor !== null" (click)="closeViewModal()">
+        <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h2>{{ selectedCompetitor.name }}</h2>
+            <button class="modal-close" (click)="closeViewModal()">
+              <i class="fa-solid fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="comp-details-grid">
+              <div class="detail-card">
+                <span class="detail-label">Subscribers</span>
+                <span class="detail-value">{{ selectedCompetitor.subscribers | number }}</span>
+              </div>
+              <div class="detail-card">
+                <span class="detail-label">7-Day Views</span>
+                <span class="detail-value">{{ selectedCompetitor.views7d | number }}</span>
+              </div>
+              <div class="detail-card">
+                <span class="detail-label">30-Day Views</span>
+                <span class="detail-value">{{ selectedCompetitor.views30d | number }}</span>
+              </div>
+              <div class="detail-card">
+                <span class="detail-label">90-Day Views</span>
+                <span class="detail-value">{{ selectedCompetitor.views90d | number }}</span>
+              </div>
+              <div class="detail-card">
+                <span class="detail-label">Lifetime Views</span>
+                <span class="detail-value">{{ selectedCompetitor.viewsLifetime | number }}</span>
+              </div>
+              <div class="detail-card">
+                <span class="detail-label">7-Day Growth</span>
+                <span class="detail-value"
+                  [ngClass]="{'positive': selectedCompetitor.growth7d > 0, 'negative': selectedCompetitor.growth7d < 0}">
+                  {{ selectedCompetitor.growth7d > 0 ? '+' : '' }}{{ selectedCompetitor.growth7d }}%
+                </span>
+              </div>
+              <div class="detail-card">
+                <span class="detail-label">30-Day Growth</span>
+                <span class="detail-value"
+                  [ngClass]="{'positive': selectedCompetitor.growth30d > 0, 'negative': selectedCompetitor.growth30d < 0}">
+                  {{ selectedCompetitor.growth30d > 0 ? '+' : '' }}{{ selectedCompetitor.growth30d }}%
+                </span>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="comp-btn primary" (click)="openCompare(selectedCompetitor)">Compare with Another</button>
+              <button class="comp-btn" (click)="closeViewModal()">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Compare Competitors Modal -->
+      <div class="modal-overlay" *ngIf="showCompareModal && selectedCompetitor !== null" (click)="closeCompareModal()">
+        <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h2>Compare Competitors</h2>
+            <button class="modal-close" (click)="closeCompareModal()">
+              <i class="fa-solid fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="compare-grid">
+              <div class="compare-col">
+                <h3>{{ selectedCompetitor.name }}</h3>
+                <div class="compare-metric">
+                  <span class="label">Subscribers</span>
+                  <span class="value">{{ selectedCompetitor.subscribers | number }}</span>
+                </div>
+                <div class="compare-metric">
+                  <span class="label">7-Day Views</span>
+                  <span class="value">{{ selectedCompetitor.views7d | number }}</span>
+                </div>
+                <div class="compare-metric">
+                  <span class="label">30-Day Views</span>
+                  <span class="value">{{ selectedCompetitor.views30d | number }}</span>
+                </div>
+                <div class="compare-metric">
+                  <span class="label">90-Day Views</span>
+                  <span class="value">{{ selectedCompetitor.views90d | number }}</span>
+                </div>
+                <div class="compare-metric">
+                  <span class="label">Lifetime Views</span>
+                  <span class="value">{{ selectedCompetitor.viewsLifetime | number }}</span>
+                </div>
+                <div class="compare-metric">
+                  <span class="label">7-Day Growth</span>
+                  <span class="value"
+                    [ngClass]="{'positive': selectedCompetitor.growth7d > 0, 'negative': selectedCompetitor.growth7d < 0}">
+                    {{ selectedCompetitor.growth7d > 0 ? '+' : '' }}{{ selectedCompetitor.growth7d }}%
+                  </span>
+                </div>
+              </div>
+
+              <div class="compare-vs">VS</div>
+
+              <div class="compare-col">
+                <div>
+                  <label>Compare with:</label>
+                  <select [(ngModel)]="compareWith" class="compare-select">
+                    <option [ngValue]="null">Select a competitor...</option>
+                    <option *ngFor="let comp of competitors" [ngValue]="comp"
+                      [disabled]="comp.id === selectedCompetitor.id">
+                      {{ comp.name }}
+                    </option>
+                  </select>
+                </div>
+                <div *ngIf="compareWith">
+                  <h3>{{ compareWith.name }}</h3>
+                  <div class="compare-metric">
+                    <span class="label">Subscribers</span>
+                    <span class="value">{{ compareWith.subscribers | number }}</span>
+                  </div>
+                  <div class="compare-metric">
+                    <span class="label">7-Day Views</span>
+                    <span class="value">{{ compareWith.views7d | number }}</span>
+                  </div>
+                  <div class="compare-metric">
+                    <span class="label">30-Day Views</span>
+                    <span class="value">{{ compareWith.views30d | number }}</span>
+                  </div>
+                  <div class="compare-metric">
+                    <span class="label">90-Day Views</span>
+                    <span class="value">{{ compareWith.views90d | number }}</span>
+                  </div>
+                  <div class="compare-metric">
+                    <span class="label">Lifetime Views</span>
+                    <span class="value">{{ compareWith.viewsLifetime | number }}</span>
+                  </div>
+                  <div class="compare-metric">
+                    <span class="label">7-Day Growth</span>
+                    <span class="value"
+                      [ngClass]="{'positive': compareWith.growth7d > 0, 'negative': compareWith.growth7d < 0}">
+                      {{ compareWith.growth7d > 0 ? '+' : '' }}{{ compareWith.growth7d }}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="comp-btn primary" [disabled]="!compareWith" (click)="compareWith = null">Reset
+                Comparison</button>
+              <button class="comp-btn" (click)="closeCompareModal()">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+<app-mobile-footer *ngIf="isMobile"></app-mobile-footer>

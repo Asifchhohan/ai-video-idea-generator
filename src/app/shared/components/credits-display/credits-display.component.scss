@@ -1,0 +1,70 @@
+/* Credits Display Component */
+.credits-display {
+  margin: 20px 0;
+  padding: 16px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border-radius: 12px;
+  border: 1px solid #2d3748;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 230px;
+
+  &.compact {
+    margin: 16px 0;
+    padding: 12px;
+    border-radius: 8px;
+    gap: 8px;
+  }
+}
+
+.credits-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #e2e8f0;
+
+  i {
+    font-size: 20px;
+    color: #fbbf24;
+  }
+
+  .credits-text {
+    font-size: 16px;
+
+    strong {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    &.compact-text {
+      font-size: 14px;
+    }
+  }
+}
+
+.credits-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(245, 101, 101, 0.1);
+  border: 1px solid #f56565;
+  border-radius: 6px;
+  color: #feb2b2;
+  font-size: 14px;
+
+  i {
+    color: #f56565;
+  }
+
+  &.compact-warning {
+    padding: 6px 8px;
+    font-size: 12px;
+    gap: 6px;
+
+    i {
+      font-size: 12px;
+    }
+  }
+}

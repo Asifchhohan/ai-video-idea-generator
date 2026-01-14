@@ -1,0 +1,188 @@
+<app-dashboardheader *ngIf="isMobile"></app-dashboardheader>
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <app-dashboardsidebar class="sidebar"></app-dashboardsidebar>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <!-- Top Bar / Tabs -->
+    <div class="top-bar">
+      <div class="tabs-group">
+        <button class="tab-btn" [class.active]="activeTab==='daily'" (click)="setTab('daily')">Daily Ideas</button>
+        <button class="tab-btn" [class.active]="activeTab==='saved'" (click)="setTab('saved')">Saved Ideas</button>
+        <button class="tab-btn" [class.active]="activeTab==='dismissed'" (click)="setTab('dismissed')">Dismissed Ideas</button>
+      </div>
+
+      <div class="actions-group">
+        <button class="icon-btn" title="Leave Feedback" (click)="openFeedback()">
+          <i class="fa-solid fa-comment-dots"></i>
+        </button>
+        <div class="view-toggles">
+          <button class="icon-btn" [class.active]="viewList" (click)="toggleView(true)"><i class="fa-solid fa-list"></i></button>
+          <button class="icon-btn" [class.active]="!viewList" (click)="toggleView(false)"><i class="fa-solid fa-th-large"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification / Welcome Card -->
+    <div class="info-card" *ngIf="showInfo">
+      <div class="info-content">
+        <h3><i class="fa-solid fa-bolt"></i> Welcome to Daily Ideas</h3>
+        <p>
+          <strong>Customized Ideas</strong> (English only) are updated daily based on your preferences.
+          <br>
+          <strong>Personalized Ideas</strong> are updated daily based on your channel performance and audience.
+        </p>
+      </div>
+      <button class="dismiss-info-btn" (click)="showInfo=false">OK, got it</button>
+    </div>
+
+    <!-- Personalized Ideas Section -->
+    <div class="section-container">
+      <div class="section-header">
+        <h2>Personalized Ideas</h2>
+        <span class="refresh-badge"><i class="fa-solid fa-arrows-rotate"></i> Updated today</span>
+      </div>
+
+      <div class="ideas-list">
+        <!-- Header Row -->
+        <div class="list-header">
+          <div class="col-check"><input type="checkbox" [checked]="selectAllChecked" (change)="toggleSelectAll()"></div>
+          <div class="col-idea">Idea Title</div>
+          <div class="col-pred">Prediction</div>
+          <div class="col-actions">
+            <button class="btn small" title="Copy visible" (click)="copyVisible()">Copy Visible</button>
+          </div>
+        </div>
+
+        <!-- Idea Items -->
+        <div class="idea-item" *ngFor="let i of visibleIdeas">
+          <div class="col-check"><input type="checkbox" [(ngModel)]="i.checked" (change)="toggleCheck(i)"></div>
+          <div class="col-idea">
+            <span class="idea-text">{{i.title}}</span>
+          </div>
+          <div class="col-pred">
+            <span class="badge" [ngClass]="{
+              'very-high': i.prediction==='very-high',
+              'high': i.prediction==='high',
+              'medium': i.prediction==='medium',
+              'low': i.prediction==='low'
+            }">{{ i.prediction === 'very-high' ? '🔥 Very High' : i.prediction === 'high' ? '⚡ High' : i.prediction === 'medium' ? '🔹 Medium' : 'Low' }}</span>
+          </div>
+          <div class="col-actions">
+            <button class="action-btn" title="Copy" (click)="copySingle(i)"><i class="fa-solid fa-copy" [class.copied]="i.copied"></i></button>
+            <button class="action-btn save" title="Save" (click)="saveIdea(i)"><i [class]="i.saved ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+            <button class="action-btn dismiss" title="Dismiss" (click)="dismissIdea(i)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copy Selected Bar -->
+      <div class="copy-bar" *ngIf="showCopyBar">
+        <button class="btn primary" (click)="copySelected()">Copy Selected</button>
+      </div>
+
+      <!-- Upgrade / Boost Prompt -->
+      <div class="boost-prompt">
+        <div class="boost-content">
+          <i class="fa-solid fa-lock"></i>
+          <p>Want more tailored ideas? Unlock premium features.</p>
+        </div>
+        <button class="boost-btn">Unlock With Boost</button>
+      </div>
+    </div>
+
+    <!-- Customized Ideas Section -->
+    <div class="section-container customized-section">
+      <div class="section-header">
+        <h2>Customized Ideas</h2>
+        <span class="credits-badge">{{ remainingCredits }} credits remaining</span>
+      </div>
+
+      <div class="customization-box">
+        <div class="input-group">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <input type="text" placeholder="Enter a keyword for AI generation..." [(ngModel)]="customKeyword" (keydown.enter)="generateCustom()" />
+        </div>
+        <button class="generate-btn" (click)="generateCustom()">
+          <i class="fa-solid fa-sparkles"></i>
+          Generate Custom Ideas
+        </button>
+      </div>
+      <p class="helper-text">Our AI will generate fresh ideas based on your keyword.</p>
+
+      <!-- Generated Custom Ideas Section - Desktop -->
+      <div class="custom-ideas-section custom-ideas-desktop" *ngIf="!isMobile && customIdeas.length > 0">
+        <div class="section-header">
+          <h3><i class="fa-solid fa-sparkles"></i> AI-Generated Ideas</h3>
+          <span class="generated-count">{{ customIdeas.length }} ideas generated</span>
+        </div>
+
+        <div class="custom-ideas-list">
+          <div class="idea-item" *ngFor="let idea of customIdeas">
+            <div class="col-idea">
+              <span class="idea-text">{{ idea.title }}</span>
+            </div>
+            <div class="col-pred">
+              <span class="badge" [ngClass]="{
+                'very-high': idea.prediction==='very-high',
+                'high': idea.prediction==='high',
+                'medium': idea.prediction==='medium',
+                'low': idea.prediction==='low'
+              }">{{ idea.prediction === 'very-high' ? '🔥 Very High' : idea.prediction === 'high' ? '⚡ High' : idea.prediction === 'medium' ? '🔹 Medium' : 'Low' }}</span>
+            </div>
+            <div class="col-actions">
+              <button class="action-btn" title="Copy" (click)="copySingle(idea)"><i class="fa-solid fa-copy" [class.copied]="idea.copied"></i></button>
+              <button class="action-btn save" title="Save" (click)="saveIdea(idea)"><i [class]="idea.saved ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+              <button class="action-btn dismiss" title="Dismiss" (click)="dismissIdea(idea)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="custom-actions">
+          <button class="btn secondary" (click)="copyAllCustom()">Copy All Ideas</button>
+          <button class="btn outline" (click)="clearCustomIdeas()">Clear Ideas</button>
+        </div>
+      </div>
+
+      <!-- Generated Custom Ideas Section - Mobile -->
+      <div class="custom-ideas-section custom-ideas-mobile" *ngIf="isMobile && customIdeas.length > 0">
+        <div class="section-header">
+          <h3><i class="fa-solid fa-sparkles"></i> AI-Generated Ideas</h3>
+          <span class="generated-count">{{ customIdeas.length }} ideas generated</span>
+        </div>
+
+        <div class="custom-ideas-list">
+          <div class="idea-item" *ngFor="let idea of customIdeas">
+            <div class="col-idea">
+              <span class="idea-text">{{ idea.title }}</span>
+            </div>
+            <div class="col-pred">
+              <span class="badge" [ngClass]="{
+                'very-high': idea.prediction==='very-high',
+                'high': idea.prediction==='high',
+                'medium': idea.prediction==='medium',
+                'low': idea.prediction==='low'
+              }">{{ idea.prediction === 'very-high' ? '🔥 Very High' : idea.prediction === 'high' ? '⚡ High' : idea.prediction === 'medium' ? '🔹 Medium' : 'Low' }}</span>
+            </div>
+            <div class="col-actions">
+              <button class="action-btn" title="Copy" (click)="copySingle(idea)"><i class="fa-solid fa-copy" [class.copied]="idea.copied"></i></button>
+              <button class="action-btn save" title="Save" (click)="saveIdea(idea)"><i [class]="idea.saved ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+              <button class="action-btn dismiss" title="Dismiss" (click)="dismissIdea(idea)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="custom-actions">
+          <button class="btn secondary" (click)="copyAllCustom()">Copy All Ideas</button>
+          <button class="btn outline" (click)="clearCustomIdeas()">Clear Ideas</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+</div>
+<app-mobile-footer *ngIf="isMobile"></app-mobile-footer>

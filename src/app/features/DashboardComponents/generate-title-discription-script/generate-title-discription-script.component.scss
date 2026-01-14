@@ -1,0 +1,440 @@
+/* A wrapper that holds both the sidebar and the generate container */
+.generate-wrapper {
+    display: flex;
+    min-height: 100vh; /* Full page height if desired */
+  }
+  
+  /* Sidebar */
+  .sidebar {
+    width: 250px; /* Fixed width for the sidebar */
+    background: #181818;
+    color: white;
+    padding: 20px;
+    /* If you want the sidebar to be fixed, uncomment:
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    */
+  }
+  
+  /* Main Generate Container */
+  .generate-container {
+    flex: 1;
+    background-color: #0f0f0f;
+    color: white;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    min-height: 100vh; /* Optional full-page height */
+  
+    h1 {
+      font-size: 28px;
+      margin: 0 0 20px;
+    }
+  
+    /* Search Bar */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background-color: #171717;
+      border-radius: 8px;
+      padding: 10px;
+      gap: 10px;
+      margin-bottom: 20px;
+  
+      i {
+        color: #aaa;
+      }
+  
+      input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: #ccc;
+        font-size: 14px;
+        outline: none;
+      }
+  
+      .generate-btn {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 8px 16px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.3s;
+  
+        i {
+          margin-right: 5px; /* space before text */
+        }
+  
+        &:hover {
+          background-color: #0056b3;
+        }
+      }
+    }
+  
+    /* Tabs Row */
+    .tabs-row {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+  
+      .tab {
+        background: none;
+        border: none;
+        color: #bbb;
+        font-size: 14px;
+        padding: 6px 0;
+        cursor: pointer;
+        position: relative;
+  
+        &.active {
+          color: white;
+          font-weight: bold;
+        }
+  
+        &.active::after {
+          content: '';
+          display: block;
+          height: 2px;
+          background: #4299e1;
+          margin-top: 4px;
+        }
+      }
+    }
+  
+    /* Video List */
+    .video-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+  
+      .video-item {
+        display: flex;
+        align-items: center;
+        background-color: #171717;
+        border-radius: 8px;
+        padding: 10px;
+        gap: 15px;
+  
+        .thumbnail {
+          width: 80px;
+          height: 50px;
+          object-fit: cover;
+          border-radius: 5px;
+        }
+  
+        .video-info {
+          flex: 1;
+  
+          h3 {
+            font-size: 14px;
+            margin: 0;
+          }
+        }
+  
+        .video-actions {
+          display: flex;
+          gap: 10px;
+  
+          button {
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 16px;
+            cursor: pointer;
+            transition: color 0.18s ease;
+
+            &:hover { color: #ccc; }
+
+            /* When favorited, make the heart a noticeable accent color */
+            &.favorited i {
+              color: #ff6b6b; /* warm red */
+              text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+            }
+
+            /* Ensure the icon itself is colored when using fa-solid */
+            i.fa-solid.fa-heart { color: inherit; }
+          }
+        }
+      }
+    }
+
+    /* Details panel */
+    .details {
+      margin-top: 20px;
+      display: flex;
+      gap: 20px;
+      background: #121212;
+      padding: 16px;
+      border-radius: 8px;
+
+      .details-left {
+        .thumb-large {
+          width: 220px;
+          height: 130px;
+          object-fit: cover;
+          border-radius: 8px;
+        }
+      }
+
+      .details-right {
+        flex: 1;
+
+        h2 {
+          margin: 0 0 8px 0;
+          font-size: 18px;
+        }
+
+        .desc {
+          color: #aaa;
+          margin-bottom: 10px;
+        }
+
+        .details-actions {
+          display: flex;
+          gap: 8px;
+          margin-bottom: 12px;
+
+          button {
+            background: #1f1f1f;
+            border: 1px solid #2b2b2b;
+            color: #ddd;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+          }
+        }
+
+        .suggestions {
+          margin-top: 10px;
+
+          h4 {
+            margin: 10px 0 6px 0;
+            color: #eee;
+          }
+
+          .suggestion-item {
+            background: #0f0f0f;
+            padding: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+
+            .text {
+              color: #ccc;
+              flex: 1;
+            }
+
+            .small { font-size: 12px; white-space: pre-wrap; }
+
+            .actions {
+              display: flex;
+              gap: 6px;
+
+              button {
+                background: #2b2b2b;
+                border: none;
+                color: #fff;
+                padding: 6px 8px;
+                border-radius: 6px;
+                cursor: pointer;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+      z-index: 9999;
+    }
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .generate-wrapper {
+      flex-direction: column;
+    }
+  
+    .sidebar {
+      width: 100%;
+      position: static; /* If previously fixed */
+    }
+  
+    .generate-container {
+      margin-left: 0;
+      width: 100%;
+    }
+  
+    .video-list .video-item {
+      /* make list more compact on mobile: keep thumbnail left, text middle, actions right */
+      flex-direction: row;
+      align-items: center;
+      padding: 8px;
+
+      .thumbnail {
+        width: 72px;
+        height: 54px;
+        object-fit: cover;
+        border-radius: 6px;
+        flex-shrink: 0;
+      }
+
+      .video-info {
+        flex: 1;
+        margin-left: 10px;
+
+        h3 { font-size: 15px; margin: 0 0 4px 0; }
+        .meta { font-size: 13px; color: #bdbdbd }
+      }
+
+      .video-actions {
+        display: flex;
+        gap: 8px;
+        margin-left: 12px;
+      }
+    }
+
+    /* Make details panel stack cleanly on mobile */
+    .details {
+      flex-direction: column;
+      padding: 12px;
+    }
+
+    .details-left .thumb-large {
+      width: 100%;
+      height: auto;
+      margin-bottom: 8px;
+    }
+
+    .details-right h2 { font-size: 18px }
+
+    /* Tighter spacing for search and tabs */
+    .generate-container .search-bar { padding: 8px }
+    .generate-container .search-bar input { font-size: 14px }
+    .tabs-row { gap: 12px }
+
+    /* Ensure toast doesn't obstruct small screens */
+    .toast { right: 12px; left: 12px; bottom: 12px; }
+  }
+
+/* Force mobile color palette to match desktop theme */
+@media (max-width: 768px) {
+  .generate-container {
+    background-color: #0f0f0f; /* same as desktop */
+    color: #ffffff;
+  }
+
+  .generate-container .search-bar {
+    background-color: #171717; /* card-like dark */
+    color: #cccccc;
+  }
+
+  .generate-container .tabs-row .tab {
+    color: #bbb;
+  }
+
+  .generate-container .tabs-row .tab.active {
+    color: #ffffff;
+  }
+
+  .video-list .video-item {
+    background-color: #171717; /* same as desktop list item */
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.02);
+  }
+
+  .video-list .video-item .meta { color: #bfbfbf }
+
+  .video-actions button { color: #d0d0d0 }
+
+  .details {
+    background: #121212; /* match desktop details panel */
+    border: 1px solid rgba(255,255,255,0.03);
+    color: #fff;
+  }
+
+  .details .desc { color: #cfcfcf }
+
+  .generate-btn, .details-actions button {
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+  }
+
+  .toast { background: rgba(0,0,0,0.8); color: #fff }
+}
+
+/* Stronger, desktop-like styling for mobile input area and title */
+@media (max-width: 768px) {
+  .mobile-generate-container {
+    background: #0f0f0f;
+    color: #fff;
+    padding: 12px;
+  }
+
+  .mobile-title {
+    font-size: 20px;
+    color: #fff;
+    margin: 6px 0 12px;
+    font-weight: 700;
+  }
+
+  .mobile-section.search-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: linear-gradient(90deg, #171717, #141414);
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.04);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+  }
+
+  .mobile-section.search-bar input[type="text"] {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.02);
+    color: #e6e6e6;
+    border: 1px solid rgba(255,255,255,0.03);
+    outline: none;
+    transition: box-shadow 160ms ease, border-color 160ms ease;
+    font-size: 15px;
+  }
+
+  .mobile-section.search-bar input[type="text"]:focus {
+    border-color: rgba(66,153,225,0.95);
+    box-shadow: 0 6px 20px rgba(66,153,225,0.12);
+    background: rgba(66,153,225,0.02);
+  }
+
+  .mobile-section.search-bar .generate-btn {
+    background: linear-gradient(90deg, #667eea, #2a92e9);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(42,146,233,0.18);
+  }
+
+  .mobile-section.search-bar .generate-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 6px 14px rgba(42,146,233,0.16);
+  }
+}
+  

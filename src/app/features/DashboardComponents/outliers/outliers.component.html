@@ -1,0 +1,163 @@
+<ng-container *ngIf="!isMobile">
+  <div class="outliers-wrapper">
+    <app-dashboardsidebar class="sidebar"></app-dashboardsidebar>
+
+    <div class="outliers-container">
+      <div class="panel-header">
+        <h1>Outliers</h1>
+              <!-- <p class="subtext">Discover winning ideas to inspire your next video</p> -->
+        <div class="actions">
+          <input type="text" placeholder="Search outliers" [(ngModel)]="searchQuery" (input)="updateSelectAllState()" />
+          <select [(ngModel)]="metricFilter" (ngModelChange)="updateSelectAllState()">
+            <option value="all">All metrics</option>
+            <option value="views">Views</option>
+            <option value="watchTime">Watch time</option>
+            <option value="ctr">CTR</option>
+          </select>
+          <select [(ngModel)]="severityFilter" (ngModelChange)="updateSelectAllState()">
+            <option value="all">All severities</option>
+            <option value="high">High</option>
+            <option value="mid">Mid</option>
+            <option value="low">Low</option>
+          </select>
+          <select [(ngModel)]="topicFilter" (ngModelChange)="updateSelectAllState()">
+            <option value="all">All topics</option>
+            <option value="Cricket">Cricket</option>
+            <option value="Gaming">Gaming</option>
+            <option value="Music">Music</option>
+            <option value="News">News</option>
+            <option value="How-to">How-to</option>
+          </select>
+        </div>
+      </div>
+
+      <table *ngIf="visibleItems && visibleItems.length">
+        <thead>
+          <tr>
+            <th><input type="checkbox" [checked]="selectAllChecked" (change)="toggleSelectAll()" /></th>
+            <th>Video</th>
+            <th>Metric</th>
+            <th>Value</th>
+            <th>Change</th>
+            <th>Severity</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let i of visibleItems">
+            <td><input type="checkbox" [(ngModel)]="i.checked" (change)="toggleCheck(i)" /></td>
+            <td>{{ i.videoTitle }}</td>
+            <td>{{ i.metric }}</td>
+            <td>{{ i.value }}</td>
+            <td>{{ i.changePercent }}</td>
+            <td [ngClass]="{ 'sev-high': i.severity==='high', 'sev-mid': i.severity==='mid', 'sev-low': i.severity==='low' }">{{ i.severity }}</td>
+            <td>
+              <button class="icon-btn" (click)="toggleFavorite(i)" [class.favorited]="i.favorite"> <i [class]="i.favorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+              <button class="icon-btn copy-icon" (click)="copySingle(i)" [class.copied]="i.copied || i.checked"><i class="fa-regular fa-copy"></i></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="empty" *ngIf="!visibleItems || !visibleItems.length">No outliers match your filters</div>
+
+      <div class="bottom-actions">
+        <button class="comp-btn export" (click)="downloadVisibleCSV()">Export CSV</button>
+        <button class="comp-btn copy" (click)="copySelected()">Copy Selected</button>
+        <div class="meta">Showing {{ visibleItems.length }} items</div>
+      </div>
+
+      <div class="toast" [ngClass]="toastType" *ngIf="showToast">{{ toastMessage }}</div>
+
+         <div class="boost-card">
+          <h2>Get Unlimited Outlier Videos</h2>
+          <p>Discover winning video ideas, titles, and thumbnails that drive more views.</p>
+          <button class="boost-btn">Try Boost for Free</button>
+        </div>
+    </div>
+       <!-- Boost Card at Bottom -->
+  </div>
+</ng-container>
+
+<app-mobile-footer *ngIf="isMobile"></app-mobile-footer>
+
+<!-- Mobile view: stacked cards, same behavior as desktop but mobile-friendly layout -->
+<app-dashboardheader *ngIf="isMobile"></app-dashboardheader>
+<ng-container *ngIf="isMobile">
+  <div class="outliers-mobile">
+    
+    <div class="mobile-header">
+      <h1>Outliers</h1>
+    </div>
+
+    <div class="mobile-filters">
+      <input type="text" placeholder="Search outliers" [(ngModel)]="searchQuery" (input)="updateSelectAllState()" />
+      <div class="mobile-selects">
+        <select [(ngModel)]="metricFilter" (ngModelChange)="updateSelectAllState()">
+          <option value="all">All metrics</option>
+          <option value="views">Views</option>
+          <option value="watchTime">Watch time</option>
+          <option value="ctr">CTR</option>
+        </select>
+        <select [(ngModel)]="severityFilter" (ngModelChange)="updateSelectAllState()">
+          <option value="all">All severities</option>
+          <option value="high">High</option>
+          <option value="mid">Mid</option>
+          <option value="low">Low</option>
+        </select>
+        <select [(ngModel)]="topicFilter" (ngModelChange)="updateSelectAllState()">
+          <option value="all">All topics</option>
+          <option value="Cricket">Cricket</option>
+          <option value="Gaming">Gaming</option>
+          <option value="Music">Music</option>
+          <option value="News">News</option>
+          <option value="How-to">How-to</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mobile-actions">
+      <label class="select-all"><input type="checkbox" [checked]="selectAllChecked" (change)="toggleSelectAll()" /> Select all</label>
+      <div class="mobile-bottom-actions">
+        <button class="comp-btn export" (click)="downloadVisibleCSV()">Export CSV</button>
+        <button class="comp-btn copy" (click)="copySelected()">Copy Selected</button>
+      </div>
+    </div>
+
+    <div class="mobile-list">
+      <div *ngIf="visibleItems && visibleItems.length; else mobileEmpty">
+        <div class="mobile-item" *ngFor="let i of visibleItems">
+          <div class="mobile-row top">
+            <div class="left">
+              <input type="checkbox" [(ngModel)]="i.checked" (change)="toggleCheck(i)" />
+            </div>
+            <div class="middle">
+              <div class="title">{{ i.videoTitle }}</div>
+              <div class="meta">{{ i.metric }} · {{ i.value }} · {{ i.changePercent }}</div>
+            </div>
+            <div class="right">
+              <button class="icon-btn" (click)="toggleFavorite(i)" [class.favorited]="i.favorite"><i [class]="i.favorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i></button>
+              <button class="icon-btn copy-icon" (click)="copySingle(i)" [class.copied]="i.copied || i.checked"><i class="fa-regular fa-copy"></i></button>
+            </div>
+          </div>
+          <div class="mobile-row bottom">
+            <div class="severity" [ngClass]="{ 'sev-high': i.severity==='high', 'sev-mid': i.severity==='mid', 'sev-low': i.severity==='low' }">{{ i.severity }}</div>
+          </div>
+        </div>
+      </div>
+      <ng-template #mobileEmpty>
+        <div class="empty">No outliers match your filters</div>
+      </ng-template>
+    </div>
+
+    <div class="toast" [ngClass]="toastType" *ngIf="showToast">{{ toastMessage }}</div>
+
+    <div class="boost-card">
+      <h2>Get Unlimited Outlier Videos</h2>
+      <p>Discover winning video ideas, titles, and thumbnails that drive more views.</p>
+      <button class="boost-btn">Try Boost for Free</button>
+    </div>
+  </div>
+</ng-container>
+
+  

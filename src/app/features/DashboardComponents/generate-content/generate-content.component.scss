@@ -1,0 +1,471 @@
+/* Global Dashboard Layout */
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #0f0f0f;
+  color: #e0e0e0;
+  font-family: 'Inter', sans-serif;
+}
+
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  position: fixed;
+  height: 100vh;
+  z-index: 10;
+}
+
+.main-content {
+  flex: 1;
+  margin-left: 260px;
+  /* Width of sidebar */
+  padding: 30px 40px;
+}
+
+/* Config Section (Search & Keywords) */
+.config-section {
+  margin-bottom: 30px;
+
+  .search-bar-wrapper {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+
+    .main-search-input {
+      flex: 1;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      padding: 16px 24px;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+
+      &:focus {
+        border-color: #3b82f6;
+      }
+    }
+
+    .regenerate-button {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      border: none;
+      padding: 0 30px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 0.2s;
+
+      &:hover {
+        opacity: 0.9;
+      }
+    }
+  }
+
+  .keywords-wrapper {
+    display: flex;
+    align-items: center;
+    /* Align items vertically */
+    flex-wrap: wrap;
+    /* Allow wrapping if too many keywords */
+    gap: 15px;
+
+    .label {
+      color: #888;
+      font-size: 14px;
+      font-weight: 500;
+      margin-right: 5px;
+      /* Spacing after label */
+    }
+
+    .keywords-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .keyword-chip {
+      background: #1e1e1e;
+      border: 1px solid #333;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .rating {
+        font-weight: 700;
+
+        &.tag-green {
+          color: #22c55e;
+        }
+
+        &.tag-yellow {
+          color: #eab308;
+        }
+
+        &.tag-gray {
+          color: #9ca3af;
+        }
+
+        &.tag-red {
+          color: #ef4444;
+        }
+
+        /* Added red support */
+      }
+
+      .name {
+        color: #d1d5db;
+      }
+    }
+
+    .add-keyword-btn {
+      background: transparent;
+      border: 1px dashed #555;
+      color: #888;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+
+      &:hover {
+        border-color: #888;
+        color: #ccc;
+      }
+    }
+  }
+}
+
+/* Content Grid Layout */
+.content-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  /* Left (fields) and Right (Visuals) */
+  gap: 30px;
+  align-items: start;
+}
+
+/* Common Card Styles */
+.content-card {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  position: relative;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .action-btn {
+      background: #2a2a2a;
+      border: none;
+      color: #aaa;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      &:hover {
+        background: #333;
+        color: white;
+      }
+    }
+
+    .link-btn {
+      color: #3b82f6;
+      font-size: 13px;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+/* Inputs & Textareas */
+.input-display input,
+.textarea-display textarea {
+  width: 100%;
+  background: #0f0f0f;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: #d1d5db;
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+  /* For textarea */
+  font-family: inherit;
+
+  &:focus {
+    outline: none;
+    border-color: #555;
+  }
+}
+
+/* Tags Cloud */
+.tags-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  .tag-pill {
+    background: #222;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid transparent;
+
+    .score {
+      font-weight: bold;
+
+      &.tag-green {
+        color: #22c55e;
+      }
+
+      &.tag-yellow {
+        color: #eab308;
+      }
+
+      &.tag-gray {
+        color: #9ca3af;
+      }
+    }
+
+    .remove-tag {
+      background: none;
+      border: none;
+      color: #555;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+
+      &:hover {
+        color: #ef4444;
+      }
+    }
+  }
+
+  .add-tag-pill {
+    background: transparent;
+    border: 1px dashed #444;
+    color: #777;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+      border-color: #666;
+      color: #aaa;
+    }
+  }
+}
+
+
+/* Thumbnails Grid */
+.thumbnails-card {
+  .thumbnail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    /* Force 3 columns */
+    gap: 12px;
+
+    .thumb-item {
+      position: relative;
+      aspect-ratio: 16/9;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #333;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .thumb-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+
+      &:hover .thumb-overlay {
+        opacity: 1;
+      }
+
+      .icon-btn {
+        background: white;
+        color: black;
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+/* Hook */
+.hook-box {
+  background: #111;
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 15px;
+  color: #fff;
+  border-left: 3px solid #3b82f6;
+  font-style: italic;
+}
+
+/* Outline */
+.outline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+
+  .outline-item {
+    display: flex;
+    gap: 15px;
+
+    .outline-marker {
+      width: 24px;
+      height: 24px;
+      background: #333;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: #aaa;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .outline-content {
+      p {
+        margin: 0;
+        font-size: 14px;
+        color: #ddd;
+        line-height: 1.4;
+      }
+    }
+  }
+}
+
+
+/* Floating Generate Button (or static at bottom) */
+.floating-actions {
+  position: fixed;
+  bottom: 0px;
+  left: 280px;
+  /* sidebar + margin */
+  right: 40px;
+  padding: 20px 0;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+  /* Let clicks pass through if needed, but button needs pointer-events */
+
+  .generate-full-script-btn {
+    pointer-events: auto;
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.2s;
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* Responsive */
+@media screen and (max-width: 1200px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+    /* Stack visually on smaller desktops */
+  }
+
+  .thumbnails-card .thumbnail-grid {
+    grid-template-columns: repeat(3, 1fr);
+    /* Keep 3 on tablets if possible */
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+
+  /* Or hidden */
+  .main-content {
+    margin-left: 0;
+    padding: 20px;
+  }
+
+  .thumbnails-card .thumbnail-grid {
+    grid-template-columns: repeat(2, 1fr);
+    /* 2 on mobile */
+  }
+
+  .search-bar-wrapper {
+    flex-direction: column;
+  }
+
+  .floating-actions {
+    left: 20px;
+    right: 20px;
+  }
+}

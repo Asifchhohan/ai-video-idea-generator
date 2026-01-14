@@ -1,0 +1,340 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1e1e2f;
+  padding: 10px 20px;
+  height: 60px;
+  color: white;
+}
+
+.desktop-only {
+  position: fixed;
+  top: 0;
+  left: 250px;
+  width: calc(100% - 250px);
+  z-index: 10001;
+}
+
+/* Make header sticky on mobile so it stays visible when scrolling */
+@media (max-width: 768px) {
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10001;
+  }
+
+  /* Ensure mobile header leaves space for the fixed sidebar */
+  .mobile-left {
+    position: relative;
+    z-index: 10003;
+  }
+
+  /* Mobile: glassy header look + compact layout */
+  .header {
+    // background: rgba(24,24,36,0.6);
+    backdrop-filter: blur(8px) saturate(120%);
+    padding: 10px 14px;
+    height: 64px;
+  }
+
+  .mobile-center {
+    margin-left: 0;
+  }
+
+  .mobile-menu-btn {
+    background: transparent;
+    border: none;
+    color: #dbe9ff;
+    font-size: 1.1rem;
+    padding: 8px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+
+  .mobile-menu-btn:hover {
+    background: rgba(255, 255, 255, 0.02);
+    transform: translateY(-1px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 1.05rem;
+    box-shadow: 0 6px 20px rgba(118, 75, 162, 0.18);
+  }
+
+  .brand-text {
+    line-height: 1;
+    color: #eaf2ff;
+  }
+
+  .brand-text .app-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .brand-text .app-sub {
+    font-size: 0.68rem;
+    color: rgba(235, 245, 255, 0.6);
+    margin-top: 2px;
+  }
+
+  .mobile-right .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .credit-pill {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+    color: #e8f4ff;
+    padding: 6px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    min-width: 48px;
+    text-align: center;
+  }
+
+  .credit-pill span {
+    opacity: 0.7;
+    font-size: 0.7rem;
+    margin-left: 4px;
+  }
+
+  .mobile-right .user-area {
+    padding: 0;
+  }
+}
+
+.left-section {
+  flex: 1;
+}
+
+.right-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.center-section {
+  flex: 1;
+  display: flex;
+  // justify-content: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  font-size: 1.05rem;
+  box-shadow: 0 6px 20px rgba(118, 75, 162, 0.18);
+}
+
+.brand-text {
+  line-height: 1;
+  color: #eaf2ff;
+}
+
+.brand-text .app-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.brand-text .app-sub {
+  font-size: 0.68rem;
+  color: rgba(235, 245, 255, 0.6);
+  margin-top: 2px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.credit-pill {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+  color: #e8f4ff;
+  padding: 6px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.82rem;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  min-width: 48px;
+  text-align: center;
+}
+
+.credit-pill span {
+  opacity: 0.7;
+  font-size: 0.7rem;
+  margin-left: 4px;
+}
+
+.profile-image {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.avatar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+}
+
+.login-link {
+  background: transparent;
+  color: #9ec5ff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(156, 197, 255, 0.1);
+    border-color: #9ec5ff;
+  }
+}
+
+.user-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  position: relative;
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
+}
+
+.user-email {
+  color: #dfe9ff;
+  font-size: 0.95rem;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caret {
+  margin-left: 4px;
+  font-size: 0.8rem;
+  transition: transform 0.2s ease;
+
+  &.rotate {
+    transform: rotate(180deg);
+  }
+
+  .caret-rotate {
+    transform: rotate(180deg);
+  }
+}
+
+.user-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 200px;
+  background: #11121a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 1px rgba(255, 255, 255, 0.1);
+  z-index: 1000;
+  overflow: hidden;
+  margin-top: 6px;
+  user-select: none;
+
+}
+
+.user-menu .menu-item {
+  padding: 12px 16px;
+  color: #cfe3ff;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: all 0.15s ease;
+}
+
+.user-menu .menu-item:not(.email):hover {
+  background: rgba(102, 126, 234, 0.1);
+  color: #fff;
+}
+
+.user-menu .menu-item.email {
+  font-weight: 600;
+  color: #ffffff;
+  padding-bottom: 0;
+  cursor: default;
+
+  &:hover {
+    background: transparent;
+  }
+}
+
+.menu-separator {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.05);
+  margin: 6px 0;
+}
+
+.user-menu .menu-item.logout {
+  color: #ff9b9b;
+  font-weight: 500;
+
+  &:hover {
+    background: rgba(255, 107, 107, 0.15);
+    color: #ffb4b4;
+  }
+}
+
+.user-menu .menu-item.logout {
+  color: #ffb4b4;
+  font-weight: 500;
+
+  &:hover {
+    background: rgba(255, 107, 107, 0.15);
+    color: #ffb4b4;
+  }
+}

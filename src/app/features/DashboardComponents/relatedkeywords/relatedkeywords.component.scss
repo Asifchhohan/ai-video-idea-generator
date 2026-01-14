@@ -1,0 +1,105 @@
+
+.related-card {
+  background-color: #1c1c24;
+  border-radius: 16px;
+  padding: 1.5rem;
+  color: #ffffff;
+  box-shadow: 0 0 0 1px #2c2c38;
+}
+
+/* Header chip + download icon */
+.related-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.chip {
+  background-color: #2e2e38;
+  color: #cfcfcf;
+  font-size: 0.75rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  font-size: 1rem;
+  color: #aaa;
+  cursor: pointer;
+}
+
+/* Table */
+.table-container {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.keyword-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.keyword-table thead {
+  background-color: #2a2a34;
+  font-weight: bold;
+  color: #bbb;
+}
+
+.keyword-table th, .keyword-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.keyword-table tbody tr {
+  background-color: #1f1f28;
+  border-bottom: 1px solid #2c2c38;
+}
+
+.keyword-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+/* Score badge */
+.score-pill {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.85rem;
+  font-weight: bold;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.score-pill.yellow {
+  background-color: #f1c40f33;
+  color: #f1c40f;
+}
+
+/* Unlock box */
+.unlock-card {
+  margin-top: 1.5rem;
+  background: linear-gradient(to right, #2f49ff, #8f41ff);
+  border-radius: 16px;
+  padding: 1rem;
+  text-align: center;
+  color: #fff;
+}
+
+.unlock-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.unlock-btn {
+  margin-top: 0.75rem;
+  background-color: white;
+  color: #2f49ff;
+  padding: 0.5rem 1rem;
+  font-weight: bold;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+}

@@ -1,0 +1,562 @@
+.generate-wrapper {
+    display: flex;
+    min-height: 100vh;
+    /* Full page height if desired */
+    background-color: #0a0d16;
+
+//     flex-direction: row; /* Default: side-by-side */
+//   flex-wrap: nowrap;
+  flex-direction: row;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    /* Fixed width for the sidebar */
+    background: #181818;
+    color: white;
+    padding: 20px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+
+
+}
+
+:root {
+    --bg: #0f0f12;
+    --card: #1e1e26;
+    --text: #eaeaea;
+    --input-bg: #2a2a34;
+    --blue: #2b84ff;
+    --medium: #f1c40f;
+    --low: #e67e22;
+    --high: #2ecc71;
+}
+
+/* Page bg */
+.dashboard-wrapper {
+flex: 1;
+  display: flex;
+  justify-content: center; /* Center the container horizontally */
+    padding-left: 200px; /* To prevent content hiding under fixed sidebar */
+
+}
+
+/* Container to center content */
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+    color: var(--text);
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    color: white !important;
+}
+
+.search-box {
+    width: 100%;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    background-color: #333;
+}
+
+.search-btn {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* Mobile-specific overrides */
+@media (max-width: 768px) {
+    .mobile-search {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 12px;
+        background: transparent;
+    }
+
+    .mobile-search h1 {
+        margin: 0;
+        font-size: 1.25rem;
+        flex-basis: 100%;
+        color: white !important;
+    }
+
+    .mobile-search input {
+        width: calc(100% - 100px);
+        padding: 10px;
+        border-radius: 8px;
+        background-color: #2b2b34;
+    }
+
+    .mobile-search .search-btn {
+        width: 80px;
+        padding: 10px;
+        border-radius: 8px;
+    }
+
+    .mobile-keyword-container {
+        padding: 12px;
+    }
+
+    .mobile-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin-bottom: 12px;
+    }
+
+    .mobile-section {
+        margin-bottom: 16px;
+    }
+}
+
+/* Tabs */
+.tabs {
+    margin: 1rem 0;
+    display: flex;
+    color: white;
+}
+
+.tab {
+    background: var(--card);
+    border: none;
+    padding: 0.6rem 1.2rem;
+    margin-right: 0.5rem;
+    border-radius: 6px;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.tab.active {
+    background: var(--blue);
+}
+
+/* Grid layout */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+/* Card */
+.card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    color: white;
+}
+
+.card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+/* Gauge */
+.gauge-meter-wrap {
+    position: relative;
+    margin: 1rem 0;
+}
+
+.gauge-meter {
+    width: 100%;
+    height: 12px;
+    background: #333;
+    border-radius: 6px;
+    position: relative;
+}
+
+.gauge-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: var(--medium);
+}
+
+.gauge-needle {
+    position: absolute;
+    top: -20px;
+    transform: translateX(-50%);
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--text);
+}
+
+/* Stats under gauge */
+.stats {
+    display: flex;
+    justify-content: space-between;
+}
+
+.stats p {
+    margin: 0;
+}
+
+.stats span {
+    font-weight: bold;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.5rem 0.25rem;
+    text-align: left;
+    border-bottom: 1px solid #333;
+}
+
+.score.medium {
+    color: var(--medium);
+}
+
+.score.low {
+    color: var(--low);
+}
+
+.score.high {
+    color: var(--high);
+}
+
+/* Unlock button */
+.unlock-btn {
+    margin-top: auto;
+    align-self: flex-start;
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+
+
+.tab.active {
+  background: var(--blue);
+  color: white;
+}
+
+
+
+
+
+.related-card {
+    background-color: #1c1c24;
+    border-radius: 16px;
+    padding: 1.5rem;
+    color: #ffffff;
+    box-shadow: 0 0 0 1px #2c2c38;
+}
+
+/* Header chip + download icon */
+.related-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.chip {
+    background-color: #2e2e38;
+    color: #cfcfcf;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    font-size: 1rem;
+    color: #aaa;
+    cursor: pointer;
+}
+
+/* Table */
+.table-container {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.keyword-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.keyword-table thead {
+    background-color: #2a2a34;
+    font-weight: bold;
+    color: #bbb;
+}
+
+.keyword-table th,
+.keyword-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+}
+
+.keyword-table tbody tr {
+    background-color: #1f1f28;
+    border-bottom: 1px solid #2c2c38;
+}
+
+.keyword-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+/* Score badge */
+.score-pill {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.85rem;
+    font-weight: bold;
+    border-radius: 999px;
+    text-align: center;
+}
+
+.score-pill.yellow {
+    background-color: #f1c40f33;
+    color: #f1c40f;
+}
+
+/* Unlock box */
+.unlock-card {
+    margin-top: 1.5rem;
+    background: linear-gradient(to right, #2f49ff, #8f41ff);
+    border-radius: 16px;
+    padding: 1rem;
+    text-align: center;
+    color: #fff;
+}
+
+.unlock-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.3rem;
+}
+
+.unlock-btn {
+    margin-top: 0.75rem;
+    background-color: white;
+    color: #2f49ff;
+    padding: 0.5rem 1rem;
+    font-weight: bold;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+}
+
+.overview-card {
+    background-color: #1c1c24;
+    border-radius: 16px;
+    padding: 2rem;
+    color: #ffffff;
+    text-align: center;
+}
+
+.chip {
+    background-color: #2e2e38;
+    color: #cfcfcf;
+    font-size: 0.75rem;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.overview-title {
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+}
+
+.gauge-chart {
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    margin-top: 2rem;
+}
+
+.stat-block {
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #ccc;
+    margin-bottom: 0.2rem;
+}
+
+.stat-value {
+    font-size: 1.3rem;
+    font-weight: bold;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-top: 0.3rem;
+}
+
+.badge.green {
+    background-color: #00c97d1a;
+    color: #00c97d;
+}
+
+.badge.orange {
+    background-color: #ffa5001a;
+    color: #ffa500;
+}
+
+
+@media (max-width: 768px) {
+    .generate-wrapper {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 10px;
+    }
+
+    .dashboard-wrapper {
+      padding-left: 0; /* remove left space on mobile */
+    }
+
+    /* Mobile layout: stack search and improve readability */
+    .mobile-keyword-container {
+        color: var(--text);
+        background: transparent;
+    }
+
+    .mobile-search {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: stretch;
+        padding: 12px 8px;
+    }
+
+    .mobile-search h1 {
+        margin: 0 0 4px 0;
+        font-size: 1.25rem;
+        color: var(--text);
+        font-weight: 700;
+    }
+
+    .mobile-search input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background-color: #2b2b34;
+        border: 1px solid #3a3a44;
+        color: #ffffff;
+    }
+
+    .mobile-search .search-btn {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+
+    /* Tabs: make them readable and horizontally scrollable if needed */
+    .mobile-tabs {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 8px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .mobile-tabs .tab {
+        background: transparent;
+        color: #c9cbd0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        min-width: max-content;
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    .mobile-tabs .tab.active {
+        background: transparent;
+        color: #ffffff;
+        border-bottom: 3px solid var(--blue);
+        padding-bottom: 6px;
+    }
+
+    /* Ensure overview card title remains visible and spaced */
+    .overview-card {
+        padding: 1.5rem;
+    }
+
+    .overview-title {
+        color: #ffffff;
+    }
+
+    /* Placeholder and input contrast tweaks */
+    .mobile-search input::placeholder {
+        color: #bfbfc3;
+        opacity: 1;
+    }
+
+    /* Make chips and small labels more readable on mobile */
+    .mobile-keyword-container .chip {
+        color: #e6e6e9;
+        background-color: rgba(46,46,56,0.6);
+    }
+
+    /* Ensure search button is prominent */
+    .mobile-search .search-btn {
+        background: var(--blue);
+        color: #ffffff;
+        border: none;
+    }
+}

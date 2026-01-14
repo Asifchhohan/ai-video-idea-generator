@@ -1,0 +1,13 @@
+<div class="credits-display" [ngClass]="{'compact': compact}">
+  <div class="credits-info">
+    <i class="fa-solid fa-coins"></i>
+    <span class="credits-text" [ngClass]="{'compact-text': compact}">
+      {{ compact ? 'Credits:' : 'Remaining Credits:' }}
+      <strong>{{ remainingCredits }}</strong>
+    </span>
+  </div>
+  <div class="credits-warning" *ngIf="showWarning && remainingCredits < 5" [ngClass]="{'compact-warning': compact}">
+    <i class="fa-solid fa-exclamation-triangle"></i>
+    <span>{{ compact ? 'Low credits!' : 'Low credits! Upgrade your plan to continue generating thumbnails.' }}</span>
+  </div>
+</div>

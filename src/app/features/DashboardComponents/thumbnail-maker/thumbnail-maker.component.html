@@ -1,0 +1,417 @@
+<!-- Desktop / Web view (unchanged content and structure) -->
+<div *ngIf="!isMobile">
+  <div class="thumbnail-wrapper">
+    <!-- Sidebar on the left -->
+    <app-dashboardsidebar class="sidebar"></app-dashboardsidebar>
+
+    <!-- Main Thumbnail Generator Content -->
+    <div class="container">
+      <h1 class="title">Thumbnails</h1>
+      <p class="subtitle">Create your first thumbnail.</p>
+      <p class="description">Simply type or pick one of the options below</p>
+
+      <!-- Credits Display Header -->
+      <app-credits-display style="display: inline-table;" [showWarning]="true"></app-credits-display>
+
+      <div class="options">
+        <div class="option-card" (click)="toggleOption('video')" [class.selected]="selectedOptions.includes('video')">
+          <div class="option-icon">🎥</div>
+          <h3>Add a Video</h3>
+          <p>Analyze your content</p>
+          <div class="check-mark" *ngIf="selectedOptions.includes('video')">✓</div>
+        </div>
+
+        <div class="option-card" (click)="toggleOption('subject')" [class.selected]="selectedOptions.includes('subject')">
+          <div class="option-icon">👤</div>
+          <h3>Add a Subject</h3>
+          <p>Include a person or object</p>
+          <div class="check-mark" *ngIf="selectedOptions.includes('subject')">✓</div>
+        </div>
+
+        <div class="option-card" (click)="toggleOption('reference')" [class.selected]="selectedOptions.includes('reference')">
+          <div class="option-icon">🎨</div>
+          <h3>Add a Reference</h3>
+          <p>Inspire the design</p>
+          <div class="check-mark" *ngIf="selectedOptions.includes('reference')">✓</div>
+        </div>
+      </div>
+
+      <div class="input-container">
+        <input
+          type="text"
+          [placeholder]="getInputPlaceholder()"
+          class="input-box"
+          [(ngModel)]="thumbnailIdea"
+        />
+
+        <!-- Video Upload Section -->
+        <div class="upload-section" *ngIf="selectedOptions.includes('video')">
+          <div class="upload-area" *ngIf="!uploadedVideo">
+            <input
+              type="file"
+              id="video-upload"
+              accept="video/*"
+              (change)="onVideoUpload($event)"
+              style="display: none;"
+            />
+            <label for="video-upload" class="upload-btn">
+              <i class="fa-solid fa-cloud-upload-alt"></i>
+              Upload Video for Analysis
+            </label>
+          </div>
+          <div class="uploaded-item" *ngIf="uploadedVideo">
+            <span class="item-text">{{ videoTitle }}</span>
+            <button class="remove-btn" (click)="removeVideo()">×</button>
+          </div>
+        </div>
+
+        <!-- Subject Selection Section -->
+        <div class="upload-section" *ngIf="selectedOptions.includes('subject')">
+          <div class="upload-area" *ngIf="selectedSubjects.length === 0">
+            <button class="upload-btn" (click)="openSubjectModal()">
+              <i class="fa-solid fa-user-plus"></i>
+              Add Subjects (People/Objects)
+            </button>
+          </div>
+          <div class="selected-items" *ngIf="selectedSubjects.length > 0">
+            <span *ngFor="let subject of selectedSubjects; let i = index" class="item-tag">
+              {{ subject }}
+              <button class="remove-btn" (click)="removeSubject(i)">×</button>
+            </span>
+            <button class="add-more-btn" (click)="openSubjectModal()">+</button>
+          </div>
+        </div>
+
+        <!-- Reference Selection Section -->
+        <div class="upload-section" *ngIf="selectedOptions.includes('reference')">
+          <div class="upload-area" *ngIf="selectedReferences.length === 0">
+            <button class="upload-btn" (click)="openReferenceModal()">
+              <i class="fa-solid fa-palette"></i>
+              Add Design References
+            </button>
+          </div>
+          <div class="selected-items" *ngIf="selectedReferences.length > 0">
+            <span *ngFor="let reference of selectedReferences; let i = index" class="item-tag">
+              {{ reference }}
+              <button class="remove-btn" (click)="removeReference(i)">×</button>
+            </span>
+            <button class="add-more-btn" (click)="openReferenceModal()">+</button>
+          </div>
+        </div>
+
+        <div class="selected-options" *ngIf="selectedOptions.length > 0">
+          <span
+            *ngFor="let option of selectedOptions"
+            class="tag"
+          >
+            {{ getOptionTitle(option) }}
+            <button class="tag-remove" (click)="toggleOption(option)">×</button>
+          </span>
+        </div>
+
+        <div class="button-container">
+          <button
+            class="create-btn"
+            [disabled]="isGenerating || (!thumbnailIdea.trim() && !uploadedVideo && selectedSubjects.length === 0 && selectedReferences.length === 0)"
+            (click)="shouldShowRegenerate() ? regenerateThumbnail() : createThumbnail()"
+          >
+            <span *ngIf="!isGenerating">{{ shouldShowRegenerate() ? 'Regenerate Thumbnail' : 'Create Thumbnail' }}</span>
+            <span *ngIf="isGenerating">Generating...</span>
+          </button>
+
+          <button
+            class="clear-btn"
+            *ngIf="generatedThumbnails.length > 0"
+            (click)="clearInputs()"
+          >
+            Clear & Start Over
+          </button>
+        </div>
+      </div>
+
+      <!-- Processing Bar -->
+      <app-processing-bar
+        *ngIf="isGenerating"
+        [isProcessing]="isGenerating"
+        [message]="'Generating your thumbnail...'"
+      ></app-processing-bar>
+
+      <!-- Generated Thumbnails Display -->
+      <div class="generated-thumbnails" *ngIf="generatedThumbnails.length > 0">
+        <h2 class="results-title">Your Generated Thumbnails</h2>
+        <div class="thumbnails-grid">
+          <div class="thumbnail-card" *ngFor="let thumbnail of generatedThumbnails; let i = index">
+            <div class="thumbnail-image-container">
+              <img [src]="thumbnail.safeUrl" alt="Generated Thumbnail {{i + 1}}" class="thumbnail-image" />
+              <div class="thumbnail-overlay">
+                <button class="download-btn" (click)="downloadThumbnail(thumbnail, i)">
+                  <i class="fa-solid fa-download"></i>
+                  Download
+                </button>
+              </div>
+            </div>
+            <div class="thumbnail-info">
+              <span class="thumbnail-size">1280 × 720</span>
+              <span class="thumbnail-format">PNG</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Subject Modal -->
+<div class="modal-overlay" *ngIf="showSubjectModal" (click)="closeSubjectModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Add Subjects</h3>
+      <button class="modal-close" (click)="closeSubjectModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <p>Add people or objects that should appear in your thumbnail:</p>
+      <div class="input-group">
+        <input
+          type="text"
+          placeholder="e.g., smiling woman, laptop, coffee mug"
+          [(ngModel)]="newSubject"
+          (keyup.enter)="addSubject()"
+        />
+        <button class="add-btn" (click)="addSubject()" [disabled]="!newSubject.trim()">Add</button>
+      </div>
+      <div class="current-items" *ngIf="selectedSubjects.length > 0">
+        <h4>Current Subjects:</h4>
+        <div class="items-list">
+          <span *ngFor="let subject of selectedSubjects; let i = index" class="modal-item">
+            {{ subject }}
+            <button (click)="removeSubject(i)">×</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reference Modal -->
+<div class="modal-overlay" *ngIf="showReferenceModal" (click)="closeReferenceModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Add Design References</h3>
+      <button class="modal-close" (click)="closeReferenceModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <p>Add design styles or references for inspiration:</p>
+      <div class="input-group">
+        <input
+          type="text"
+          placeholder="e.g., minimalist, vintage, tech, nature"
+          [(ngModel)]="newReference"
+          (keyup.enter)="addReference()"
+        />
+        <button class="add-btn" (click)="addReference()" [disabled]="!newReference.trim()">Add</button>
+      </div>
+      <div class="current-items" *ngIf="selectedReferences.length > 0">
+        <h4>Current References:</h4>
+        <div class="items-list">
+          <span *ngFor="let reference of selectedReferences; let i = index" class="modal-item">
+            {{ reference }}
+            <button (click)="removeReference(i)">×</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile view: improved visuals, same behavior and bindings as desktop -->
+ <app-dashboardheader *ngIf="isMobile"></app-dashboardheader>
+<div *ngIf="isMobile" class="thumbnail-mobile">
+  <header class="mobile-header">
+    <div class="mobile-title">
+      <h2>Thumbnails</h2>
+      <div class="sub-badge">Mobile</div>
+    </div>
+  </header>
+
+  <section class="mobile-content">
+    <p class="subtitle">Create your first thumbnail.</p>
+    <p class="description">Simply type or pick one of the options below</p>
+
+    <!-- Mobile Credits Display -->
+    <app-credits-display [showWarning]="true" [compact]="true"></app-credits-display>
+
+    <div class="mobile-options">
+      <button
+        class="mobile-option"
+        [class.selected]="selectedOptions.includes('video')"
+        (click)="toggleOption('video')"
+        [attr.aria-pressed]="selectedOptions.includes('video')"
+      >
+        <div class="option-left">
+          <div class="mobile-icon">🎥</div>
+        </div>
+        <div class="option-body">
+          <strong>Add a Video</strong>
+          <div class="muted">Analyze your content</div>
+        </div>
+        <div class="option-right">
+          <span class="check" *ngIf="selectedOptions.includes('video')">✓</span>
+        </div>
+      </button>
+
+      <button
+        class="mobile-option"
+        [class.selected]="selectedOptions.includes('subject')"
+        (click)="toggleOption('subject')"
+        [attr.aria-pressed]="selectedOptions.includes('subject')"
+      >
+        <div class="option-left">
+          <div class="mobile-icon">👤</div>
+        </div>
+        <div class="option-body">
+          <strong>Add a Subject</strong>
+          <div class="muted">Include a person or object</div>
+        </div>
+        <div class="option-right">
+          <span class="check" *ngIf="selectedOptions.includes('subject')">✓</span>
+        </div>
+      </button>
+
+      <button
+        class="mobile-option"
+        [class.selected]="selectedOptions.includes('reference')"
+        (click)="toggleOption('reference')"
+        [attr.aria-pressed]="selectedOptions.includes('reference')"
+      >
+        <div class="option-left">
+          <div class="mobile-icon">🎨</div>
+        </div>
+        <div class="option-body">
+          <strong>Add a Reference</strong>
+          <div class="muted">Inspire the design</div>
+        </div>
+        <div class="option-right">
+          <span class="check" *ngIf="selectedOptions.includes('reference')">✓</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="mobile-input">
+      <input
+        type="text"
+        [placeholder]="getInputPlaceholder()"
+        class="input-box"
+        [(ngModel)]="thumbnailIdea"
+      />
+
+      <!-- Mobile Video Upload Section -->
+      <div class="mobile-upload-section" *ngIf="selectedOptions.includes('video')">
+        <div class="mobile-upload-area" *ngIf="!uploadedVideo">
+          <input
+            type="file"
+            id="mobile-video-upload"
+            accept="video/*"
+            (change)="onVideoUpload($event)"
+            style="display: none;"
+          />
+          <label for="mobile-video-upload" class="mobile-upload-btn">
+            <i class="fa-solid fa-cloud-upload-alt"></i>
+            Upload Video
+          </label>
+        </div>
+        <div class="mobile-uploaded-item" *ngIf="uploadedVideo">
+          <span class="mobile-item-text">{{ videoTitle }}</span>
+          <button class="mobile-remove-btn" (click)="removeVideo()">×</button>
+        </div>
+      </div>
+
+      <!-- Mobile Subject Selection Section -->
+      <div class="mobile-upload-section" *ngIf="selectedOptions.includes('subject')">
+        <div class="mobile-upload-area" *ngIf="selectedSubjects.length === 0">
+          <button class="mobile-upload-btn" (click)="openSubjectModal()">
+            <i class="fa-solid fa-user-plus"></i>
+            Add Subjects
+          </button>
+        </div>
+        <div class="mobile-selected-items" *ngIf="selectedSubjects.length > 0">
+          <span *ngFor="let subject of selectedSubjects; let i = index" class="mobile-item-tag">
+            {{ subject }}
+            <button class="mobile-remove-btn" (click)="removeSubject(i)">×</button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Mobile Reference Selection Section -->
+      <div class="mobile-upload-section" *ngIf="selectedOptions.includes('reference')">
+        <div class="mobile-upload-area" *ngIf="selectedReferences.length === 0">
+          <button class="mobile-upload-btn" (click)="openReferenceModal()">
+            <i class="fa-solid fa-palette"></i>
+            Add References
+          </button>
+        </div>
+        <div class="mobile-selected-items" *ngIf="selectedReferences.length > 0">
+          <span *ngFor="let reference of selectedReferences; let i = index" class="mobile-item-tag">
+            {{ reference }}
+            <button class="mobile-remove-btn" (click)="removeReference(i)">×</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="selected-options" *ngIf="selectedOptions.length > 0">
+        <span *ngFor="let option of selectedOptions" class="tag">
+          {{ getOptionTitle(option) }}
+          <button class="tag-remove" (click)="toggleOption(option)" [attr.aria-label]="'Remove ' + option">✕</button>
+        </span>
+      </div>
+
+      <div class="mobile-button-container">
+        <button
+          class="create-btn"
+          [disabled]="isGenerating || (!thumbnailIdea.trim() && !uploadedVideo && selectedSubjects.length === 0 && selectedReferences.length === 0)"
+          (click)="shouldShowRegenerate() ? regenerateThumbnail() : createThumbnail()"
+        >
+          <span *ngIf="!isGenerating">{{ shouldShowRegenerate() ? 'Regenerate Thumbnail' : 'Create Thumbnail' }}</span>
+          <span *ngIf="isGenerating">Generating...</span>
+        </button>
+
+        <button
+          class="mobile-clear-btn"
+          *ngIf="generatedThumbnails.length > 0"
+          (click)="clearInputs()"
+        >
+          Clear & Start Over
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Processing Bar -->
+    <app-processing-bar
+      *ngIf="isGenerating"
+      [isProcessing]="isGenerating"
+      [message]="'Generating your thumbnail...'"
+    ></app-processing-bar>
+
+    <!-- Generated Thumbnails Display for Mobile -->
+    <div class="generated-thumbnails-mobile" *ngIf="generatedThumbnails.length > 0">
+      <h2 class="results-title">Your Generated Thumbnails</h2>
+      <div class="mobile-thumbnails-grid">
+        <div class="mobile-thumbnail-card" *ngFor="let thumbnail of generatedThumbnails; let i = index">
+          <div class="mobile-thumbnail-image-container">
+            <img [src]="thumbnail.safeUrl" alt="Generated Thumbnail {{i + 1}}" class="mobile-thumbnail-image" />
+            <div class="mobile-thumbnail-overlay">
+              <button class="mobile-download-btn" (click)="downloadThumbnail(thumbnail, i)">
+                <i class="fa-solid fa-download"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mobile-thumbnail-info">
+            <span class="thumbnail-size">1280 × 720</span>
+            <span class="thumbnail-format">PNG</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<app-mobile-footer *ngIf="isMobile"></app-mobile-footer>
+  
