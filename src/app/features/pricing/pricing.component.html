@@ -3,10 +3,10 @@
 
   <!-- Main Plans Content -->
   <div class="plans-container">
-    <app-centered-modal (close)="closeModal()">
+    <app-centered-modal [showCloseButton]="currentStep !== 1" (close)="closeModal()">
       <div class="web-header">
-        <h1 style="text-align: center; margin-left: 0px !important;">Plans</h1>
-        <p class="web-sub">Choose a plan that helps you grow on YouTube.</p>
+        <h1 style="text-align: left; margin-left: 0px !important;">Plans</h1>
+        <!-- <p class="web-sub">Choose a plan that helps you grow on YouTube.</p> -->
       </div>
       <div *ngIf="showInlineCheckout" class="modal-content">
         <app-checkout-page [planIn]="checkoutPlan" (completed)="onCheckoutComplete()"></app-checkout-page>
@@ -24,79 +24,83 @@
 
         <!-- Step 1: Package Selection -->
         <div *ngIf="currentStep === 1">
-          <h3>Select Package</h3>
+          <!-- <h3>Select Package</h3> -->
           <div class="package-selection">
-            <div class="plan-card" *ngFor="let plan of plans" [class.selected]="selectedPackage?.id === plan.id"
-              (click)="selectedPackage = plan; calculateTotals()">
+            <div class="plan-card" *ngFor="let plan of plans" [class.selected]="selectedPackage?.id === plan.id">
               <h4>{{ plan.name }}</h4>
-              <p *ngIf="plan.id === 'monthly'">Billed every month</p>
-              <p *ngIf="plan.id === 'quarterly'">Billed every 3 months</p>
-              <p *ngIf="plan.id === 'yearly'">Billed once per year</p>
-              <div class="price">${{ plan.priceMonthly }}<span *ngIf="plan.id === 'monthly'">/month</span><span
-                  *ngIf="plan.id === 'quarterly'">/quarter</span><span *ngIf="plan.id === 'yearly'">/year</span></div>
-              <div class="savings" *ngIf="plan.id === 'quarterly'">Save 8%</div>
-              <div class="savings" *ngIf="plan.id === 'yearly'">Save 17%</div>
-              <p class="credits-info">This plan gives you {{ plan.monthlyCredits }} AI credits. Credits are consumed
-                when using AI features. <span *ngIf="plan.id !== 'monthly'">Quarterly and Yearly plans include bonus
-                  credits.</span></p>
-            </div>
-          </div>
-
-          <!-- Add-Ons -->
-          <div class="addons-section" *ngIf="selectedPackage">
-            <h4>Optional Add-Ons</h4>
-            <div class="addons-list">
-              <div class="addon-item" *ngFor="let addon of addons">
-                <input type="checkbox" [checked]="isAddonSelected(addon)" (change)="toggleAddon(addon)"
-                  id="addon-{{addon.id}}">
-                <label for="addon-{{addon.id}}">{{ addon.name }} - ${{ addon.price }}</label>
+              <p style="margin: 0px !important; color: #9aa4b2;" *ngIf="plan.id === 'free'">Limited access</p>
+              <!-- <p *ngIf="plan.id === 'free'">See More Analytics</p> -->
+              <!-- <p *ngIf="plan.id === 'boost'">Billed yearly. Cancel anytime.</p>
+              <p *ngIf="plan.id === 'max'">Billed yearly. Cancel anytime.</p> -->
+               <div class="channel-selector" *ngIf="plan.id !== 'free'">
+                <button
+                  *ngFor="let ch of channelOptions"
+                  class="channel-pill"
+                  [class.active]="selectedChannelsMap[plan.id] === ch.count"
+                  (click)="selectChannel(plan.id, ch.count)"
+                >
+                  {{ ch.count }} channel{{ ch.count > 1 ? 's' : '' }}
+                </button>
               </div>
-            </div>
-          </div>
+              <div class="price" *ngIf="plan.id === 'free'">$0</div>
+              <div class="price" *ngIf="plan.id === 'boost'">${{ getPlanPrice('boost') }} <span>/month</span></div>
+              <div class="price" *ngIf="plan.id === 'max'">${{ getPlanPrice('max') }} <span>/month</span></div>
+              <!-- <div class="yearly-price" *ngIf="plan.id === 'boost'">12 months • $199</div>
+              <div class="yearly-price" *ngIf="plan.id === 'max'">12 months • $468</div> -->
+             
+              <button class="plan-button" [class.current]="plan.id === currentPlan" [disabled]="plan.id === currentPlan"
+                (click)="selectPlan(plan)">
+                {{ plan.id === currentPlan ? 'Current Plan' : 'Upgrade to ' + plan.name }}
+              </button>
+              <ul class="features" *ngIf="plan.id === 'free'">
+                <li><i class="fa-solid fa-lightbulb" style="color: #10b981; vertical-align: top;"></i> 3 video ideas</li>
+                <li><i class="fa-solid fa-image" style="color: #10b981; vertical-align: top;"></i> 3 thumbnail generation</li>
+                <li><i class="fa-solid fa-search" style="color: #10b981; vertical-align: top;"></i> 3 keyword research</li>
+              </ul>
+              <ul class="features" *ngIf="plan.id === 'boost'">
+                <li><i class="fa-solid fa-lightbulb" style="color: #10b981; vertical-align: top;"></i> Unlimited video ideas</li>
+                <li><i class="fa-solid fa-image" style="color: #10b981; margin-top: -10px;"></i> Unlimited thumbnail generation</li>
+                <li><i class="fa-solid fa-search" style="color: #10b981; vertical-align: top;"></i> Unlimited keyword research</li>
+                <li><i class="fa-solid fa-chart-line" style="color: #10b981; vertical-align: top;"></i> Unlimited video optimizations</li>
+                <li><i class="fa-solid fa-users" style="color: #10b981; vertical-align: top;"></i> Unlimited subscriber insights</li>
+              </ul>
+              <ul class="features" *ngIf="plan.id === 'max'">
+                <li><i class="fa-solid fa-plus" style="color: #10b981; vertical-align: top;"></i> Everything in Boost, plus:</li>
+                <li><i class="fa-solid fa-comments" style="color: #10b981; margin-top: -10px;"></i> Unlimited AI Coach conversations</li>
+                <li><i class="fa-solid fa-brain" style="color: #10b981; margin-top: -10px;"></i> Access to a 5x more powerful "Max Mode" AI</li>
+                <li><i class="fa-solid fa-film" style="color: #10b981; margin-top: -10px;"></i> 600 credits for AI shorts clipping and generation</li>
+              </ul>
 
-          <!-- Summary -->
-          <div class="summary-section" *ngIf="selectedPackage">
-            <h4>Plan Summary</h4>
-            <div class="summary-item">
-              <span>{{ selectedPackage.name }} Plan:</span>
-              <span>{{ selectedPackage.monthlyCredits }} credits</span>
             </div>
-            <div class="summary-item" *ngFor="let addon of selectedAddons">
-              <span>{{ addon.name }}:</span>
-              <span>{{ addon.credits }} credits</span>
-            </div>
-            <div class="summary-total">
-              <strong>Total Credits: {{ totalCredits }}</strong>
-            </div>
-            <div class="summary-total">
-              <strong>Total Amount: ${{ totalAmount.toFixed(2) }}</strong>
-            </div>
-          </div>
-
-          <div class="modal-actions">
-            <button class="btn primary" (click)="nextStep()">Next</button>
           </div>
         </div>
 
         <!-- Step 2: User Information -->
         <div *ngIf="currentStep === 2">
           <h3>User Information</h3>
-          <form class="user-form">
+          <form class="user-form" #userForm="ngForm">
             <div class="form-group">
               <label>Full Name *</label>
-              <input type="text" [(ngModel)]="userInfo.name" required>
+              <input type="text" name="name" [(ngModel)]="userInfo.name" required #name="ngModel">
+              <div *ngIf="name.invalid && name.touched" class="error">Full Name is required.</div>
             </div>
             <div class="form-group">
               <label>Email *</label>
-              <input type="email" [(ngModel)]="userInfo.email" required>
+              <input type="email" name="email" [(ngModel)]="userInfo.email" required #email="ngModel">
+              <div *ngIf="email.invalid && email.touched" class="error">
+                <span *ngIf="email.errors?.['required']">Email is required.</span>
+                <span *ngIf="email.errors?.['email']">Please enter a valid email.</span>
+              </div>
             </div>
             <div class="form-group">
-              <label>Phone</label>
-              <input type="tel" [(ngModel)]="userInfo.phone">
+              <label>Phone *</label>
+              <input type="tel" name="phone" [(ngModel)]="userInfo.phone" required #phone="ngModel">
+              <div *ngIf="phone.invalid && phone.touched" class="error">Phone is required.</div>
             </div>
             <div class="form-group">
-              <label>Billing Address</label>
-              <textarea [(ngModel)]="userInfo.address"></textarea>
+              <label>Billing Address *</label>
+              <textarea name="address" [(ngModel)]="userInfo.address" required #address="ngModel"></textarea>
+              <div *ngIf="address.invalid && address.touched" class="error">Billing Address is required.</div>
             </div>
           </form>
           <div class="modal-actions">
@@ -108,6 +112,10 @@
         <!-- Step 3: Payment Method -->
         <div *ngIf="currentStep === 3">
           <h3>Payment Method</h3>
+          <div class="billing-summary" *ngIf="selectedPackage">
+            <p *ngIf="selectedPackage.id === 'boost'">Boost ({{ selectedChannelsMap[selectedPackage.id] }} channel{{ selectedChannelsMap[selectedPackage.id] > 1 ? 's' : '' }}) - 12 months ${{ getPlanPrice('boost') * 12 }}. Billed yearly. Cancel anytime.</p>
+            <p *ngIf="selectedPackage.id === 'max'">Max ({{ selectedChannelsMap[selectedPackage.id] }} channel{{ selectedChannelsMap[selectedPackage.id] > 1 ? 's' : '' }}) - 12 months ${{ getPlanPrice('max') * 12 }}. Billed yearly. Cancel anytime.</p>
+          </div>
           <div class="payment-methods">
             <div class="payment-option" *ngFor="let method of paymentMethods"
               [class.selected]="selectedPaymentMethod?.id === method.id" (click)="selectPaymentMethod(method)">
@@ -170,9 +178,8 @@
           <div class="success-content">
             <div class="success-icon">✓</div>
             <p>Package: {{ selectedPackage?.name }}</p>
-            <p>Credits Added: {{ totalCredits }}</p>
             <p>Start Date: {{ currentDate }}</p>
-            <p>Billing Cycle: Monthly</p>
+            <p>Billing Cycle: Yearly</p>
           </div>
           <div class="modal-actions">
             <button class="btn primary" (click)="finishPurchase()">Continue</button>
@@ -198,57 +205,7 @@
     <p class="mobile-sub">Choose a plan that helps you grow on YouTube.</p>
   </div>
 
-  <div class="mobile-cards">
-    <div class="mobile-card boost-mobile">
-      <div class="mobile-card-head">
-        <h2>Boost</h2>
-        <span class="trial-badge">7 DAY FREE TRIAL</span>
-      </div>
-      <p class="mobile-price">$16.58 <span>/month</span></p>
-      <p class="mobile-billing">12 month • $199</p>
-
-      <ul class="mobile-features">
-        <li>Unlimited Inspiration &amp; Ideation</li>
-        <li>Optimize Your Videos for Peak Visibility</li>
-        <li>Masterclasses from Top Creators</li>
-        <li>Instant Channel Audit &amp; AI Coaching</li>
-      </ul>
-
-      <div class="mobile-reminder">We'll remind you 3 days before your trial ends!</div>
-
-      <button class="mobile-action start" (click)="goToCheckout('boost')">Start for Free <i
-          class="fa-solid fa-arrow-right"></i></button>
-    </div>
-
-    <div class="mobile-card coaching-mobile">
-      <div class="mobile-card-head">
-        <h2>Coaching</h2>
-      </div>
-      <p class="mobile-price">$99 <span>/month</span></p>
-      <p class="mobile-billing">12 month • $1,188</p>
-
-      <ul class="mobile-features">
-        <li>Weekday access to your 1-on-1 coach</li>
-        <li>Personal channel audit from your coach</li>
-        <li>Step-by-step Growth Plan to grow faster</li>
-        <li>Feedback on thumbnails, titles, videos</li>
-      </ul>
-
-      <button class="mobile-action upgrade" (click)="goToCheckout('coaching')">Upgrade to Coaching <i
-          class="fa-solid fa-arrow-right"></i></button>
-    </div>
-  </div>
-
-  <div class="mobile-actions">
-    <button class="mobile-cta boost-cta" (click)="goToCheckout('boost')"><i class="fa-solid fa-rocket"></i> Start
-      BOOST</button>
-    <button class="mobile-cta coaching-cta" (click)="goToCheckout('coaching')"><i class="fa-solid fa-user-tie"></i>
-      Start COACHING</button>
-    <button class="mobile-cta neutral-cta" (click)="toggleAllPlans()"><i class="fa-solid fa-list"></i> View all
-      plans</button>
-  </div>
-
-  <app-centered-modal *ngIf="showModal" (close)="closeModal()">
+  <app-centered-modal [showCloseButton]="currentStep !== 1" (close)="closeModal()">
     <div class="purchase-modal">
       <!-- Step Indicator -->
       <div class="step-indicator" *ngIf="currentStep < 4">
@@ -262,66 +219,111 @@
       <!-- Step 1: Package Selection -->
       <div *ngIf="currentStep === 1">
         <h3>Select Package</h3>
-        <div class="package-selection">
-          <div class="plan-card" *ngFor="let plan of plans" [class.selected]="selectedPackage?.id === plan.id"
-            (click)="selectedPackage = plan">
+        <div class="mobile-package-selection">
+          <div class="mobile-plan-card" *ngFor="let plan of plans" [class.selected]="selectedPackage?.id === plan.id">
             <h4>{{ plan.name }}</h4>
-            <p>${{ plan.priceMonthly }}/month</p>
-            <p>{{ plan.monthlyCredits }} credits</p>
+            <p *ngIf="plan.id === 'free'">Free forever. Limited access.</p>
+            <p *ngIf="plan.id === 'boost'">Billed yearly. Cancel anytime.</p>
+            <p *ngIf="plan.id === 'max'">Billed yearly. Cancel anytime.</p>
+            <div class="mobile-price" *ngIf="plan.id === 'free'">$0</div>
+            <div class="mobile-price" *ngIf="plan.id === 'boost'">${{ getPlanPrice('boost') }} <span>/month</span></div>
+            <div class="mobile-price" *ngIf="plan.id === 'max'">${{ getPlanPrice('max') }} <span>/month</span></div>
+            <div class="mobile-yearly-price" *ngIf="plan.id === 'boost'">12 months • ${{ getPlanPrice('boost') * 12 }}</div>
+            <div class="mobile-yearly-price" *ngIf="plan.id === 'max'">12 months • ${{ getPlanPrice('max') * 12 }}</div>
+            <div class="channel-selector" *ngIf="plan.id !== 'free'">
+              <button
+                *ngFor="let ch of channelOptions"
+                class="channel-pill"
+                [class.active]="selectedChannelsMap[plan.id] === ch.count"
+                (click)="selectChannel(plan.id, ch.count)"
+              >
+                {{ ch.count }} channel{{ ch.count > 1 ? 's' : '' }}
+              </button>
+            </div>
+            <ul class="mobile-features" *ngIf="plan.id === 'free'">
+              <li><i class="fa-solid fa-lightbulb" style="color: #10b981; vertical-align: top;"></i> 3 video ideas</li>
+              <li><i class="fa-solid fa-image" style="color: #10b981; vertical-align: top;"></i> 3 thumbnail generation</li>
+              <li><i class="fa-solid fa-search" style="color: #10b981; vertical-align: top;"></i> 3 keyword research</li>
+            </ul>
+            <ul class="mobile-features" *ngIf="plan.id === 'boost'">
+              <li><i class="fa-solid fa-lightbulb" style="color: #10b981; vertical-align: top;"></i> Unlimited video ideas</li>
+              <li><i class="fa-solid fa-image" style="color: #10b981; vertical-align: top;"></i> Unlimited thumbnail generation</li>
+              <li><i class="fa-solid fa-search" style="color: #10b981; vertical-align: top;"></i> Unlimited keyword research</li>
+              <li><i class="fa-solid fa-chart-line" style="color: #10b981; vertical-align: top;"></i> Unlimited video optimizations</li>
+              <li><i class="fa-solid fa-users" style="color: #10b981; vertical-align: top;"></i> Unlimited subscriber insights</li>
+            </ul>
+            <ul class="mobile-features" *ngIf="plan.id === 'max'">
+              <li><i class="fa-solid fa-plus" style="color: #10b981; vertical-align: top;"></i> Everything in Boost, plus:</li>
+              <li><i class="fa-solid fa-comments" style="color: #10b981; vertical-align: top;"></i> Unlimited AI Coach conversations</li>
+              <li><i class="fa-solid fa-brain" style="color: #10b981; vertical-align: top;"></i> Access to a 5x more powerful "Max Mode" AI</li>
+              <li><i class="fa-solid fa-film" style="color: #10b981; vertical-align: top;"></i> 600 credits for AI shorts clipping and generation</li>
+            </ul>
+            <button class="mobile-plan-button" [class.current]="plan.id === currentPlan"
+              [disabled]="plan.id === currentPlan" (click)="selectPlan(plan)">
+              {{ plan.id === currentPlan ? 'Current Plan' : 'Upgrade to ' + plan.name }}
+            </button>
           </div>
-        </div>
-        <div class="modal-actions">
-          <button class="btn primary" (click)="nextStep()">Next</button>
         </div>
       </div>
 
       <!-- Step 2: User Information -->
       <div *ngIf="currentStep === 2">
         <h3>User Information</h3>
-        <form class="user-form">
-          <div class="form-group">
+        <form class="mobile-user-form" #mobileUserForm="ngForm">
+          <div class="mobile-form-group">
             <label>Full Name *</label>
-            <input type="text" [(ngModel)]="userInfo.name" required>
+            <input type="text" name="name" [(ngModel)]="userInfo.name" required #name="ngModel">
+            <div *ngIf="name.invalid && name.touched" class="error">Full Name is required.</div>
           </div>
-          <div class="form-group">
+          <div class="mobile-form-group">
             <label>Email *</label>
-            <input type="email" [(ngModel)]="userInfo.email" required>
+            <input type="email" name="email" [(ngModel)]="userInfo.email" required #email="ngModel">
+            <div *ngIf="email.invalid && email.touched" class="error">
+              <span *ngIf="email.errors?.['required']">Email is required.</span>
+              <span *ngIf="email.errors?.['email']">Please enter a valid email.</span>
+            </div>
           </div>
-          <div class="form-group">
-            <label>Phone</label>
-            <input type="tel" [(ngModel)]="userInfo.phone">
+          <div class="mobile-form-group">
+            <label>Phone *</label>
+            <input type="tel" name="phone" [(ngModel)]="userInfo.phone" required #phone="ngModel">
+            <div *ngIf="phone.invalid && phone.touched" class="error">Phone is required.</div>
           </div>
-          <div class="form-group">
-            <label>Billing Address</label>
-            <textarea [(ngModel)]="userInfo.address"></textarea>
+          <div class="mobile-form-group">
+            <label>Billing Address *</label>
+            <textarea name="address" [(ngModel)]="userInfo.address" required #address="ngModel"></textarea>
+            <div *ngIf="address.invalid && address.touched" class="error">Billing Address is required.</div>
           </div>
         </form>
-        <div class="modal-actions">
-          <button class="btn secondary" (click)="prevStep()">Back</button>
-          <button class="btn primary" (click)="submitUserInfo()">Next</button>
+        <div class="mobile-modal-actions">
+          <button class="mobile-btn mobile-secondary" (click)="prevStep()">Back</button>
+          <button class="mobile-btn mobile-primary" (click)="submitUserInfo()">Next</button>
         </div>
       </div>
 
       <!-- Step 3: Payment Method -->
       <div *ngIf="currentStep === 3">
         <h3>Payment Method</h3>
-        <div class="payment-methods">
-          <div class="payment-option" *ngFor="let method of paymentMethods"
+        <div class="mobile-billing-summary" *ngIf="selectedPackage">
+          <p *ngIf="selectedPackage.id === 'boost'">Boost ({{ selectedChannelsMap[selectedPackage.id] }} channel{{ selectedChannelsMap[selectedPackage.id] > 1 ? 's' : '' }}) - 12 months ${{ getPlanPrice('boost') * 12 }}. Billed yearly. Cancel anytime.</p>
+          <p *ngIf="selectedPackage.id === 'max'">Max ({{ selectedChannelsMap[selectedPackage.id] }} channel{{ selectedChannelsMap[selectedPackage.id] > 1 ? 's' : '' }}) - 12 months ${{ getPlanPrice('max') * 12 }}. Billed yearly. Cancel anytime.</p>
+        </div>
+        <div class="mobile-payment-methods">
+          <div class="mobile-payment-option" *ngFor="let method of paymentMethods"
             [class.selected]="selectedPaymentMethod?.id === method.id" (click)="selectPaymentMethod(method)">
             <span>**** **** **** {{ method.last4 }}</span>
             <small>Expires {{ method.expiryMonth }}/{{ method.expiryYear }}</small>
           </div>
-          <div class="add-payment" (click)="selectedPaymentMethod = null">
+          <div class="mobile-add-payment" (click)="selectedPaymentMethod = null">
             <h4>Add New Payment Method</h4>
-            <form class="payment-form" *ngIf="!selectedPaymentMethod">
-              <div class="form-group">
+            <form class="mobile-payment-form" *ngIf="!selectedPaymentMethod">
+              <div class="mobile-form-group">
                 <label>Card Number</label>
                 <input type="text" name="cardNumber" [(ngModel)]="newPaymentMethod.cardNumber"
                   placeholder="1234 5678 9012 3456">
               </div>
 
-              <div class="form-row">
-                <div class="form-group">
+              <div class="mobile-form-row">
+                <div class="mobile-form-group">
                   <label>Expiry Month</label>
                   <select name="expiryMonth" [(ngModel)]="newPaymentMethod.expiryMonth">
                     <option value="">MM</option>
@@ -331,7 +333,7 @@
                   </select>
                 </div>
 
-                <div class="form-group">
+                <div class="mobile-form-group">
                   <label>Expiry Year</label>
                   <select name="expiryYear" [(ngModel)]="newPaymentMethod.expiryYear">
                     <option value="">YYYY</option>
@@ -342,34 +344,35 @@
                 </div>
               </div>
 
-              <div class="form-group">
+              <div class="mobile-form-group">
                 <label>CVV</label>
                 <input type="text" name="cvv" [(ngModel)]="newPaymentMethod.cvv" placeholder="123">
               </div>
 
-              <div class="form-group">
+              <div class="mobile-form-group">
                 <label>Cardholder Name</label>
                 <input type="text" name="cardholderName" [(ngModel)]="newPaymentMethod.cardholderName"
                   placeholder="John Doe">
               </div>
 
-              <button class="btn secondary" type="button" (click)="addNewPaymentMethod()">
+              <button class="mobile-btn mobile-secondary" type="button" (click)="addNewPaymentMethod()">
                 Add Payment Method
               </button>
             </form>
           </div>
         </div>
-        <div class="modal-actions">
-          <button class="btn secondary" (click)="prevStep()">Back</button>
-          <button class="btn primary" (click)="processPayment()" [disabled]="!selectedPaymentMethod">Pay Now</button>
+        <div class="mobile-modal-actions">
+          <button class="mobile-btn mobile-secondary" (click)="prevStep()">Back</button>
+          <button class="mobile-btn mobile-primary" (click)="processPayment()" [disabled]="!selectedPaymentMethod">Pay
+            Now</button>
         </div>
       </div>
 
       <!-- Step 4: Processing -->
       <div *ngIf="currentStep === 4">
         <h3>Processing Payment</h3>
-        <div class="processing">
-          <div class="spinner"></div>
+        <div class="mobile-processing">
+          <div class="mobile-spinner"></div>
           <p>Your payment is being processed, please wait...</p>
         </div>
       </div>
@@ -377,14 +380,14 @@
       <!-- Step 5: Success -->
       <div *ngIf="currentStep === 5">
         <h3>Payment Successful!</h3>
-        <div class="success-content">
-          <div class="success-icon">✓</div>
+        <div class="mobile-success-content">
+          <div class="mobile-success-icon">✓</div>
           <p>Package: {{ selectedPackage?.name }}</p>
           <p>Start Date: {{ currentDate }}</p>
-          <p>Billing Cycle: Monthly</p>
+          <p>Billing Cycle: Yearly</p>
         </div>
-        <div class="modal-actions">
-          <button class="btn primary" (click)="finishPurchase()">Continue</button>
+        <div class="mobile-modal-actions">
+          <button class="mobile-btn mobile-primary" (click)="finishPurchase()">Continue</button>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { DashboardsidebarComponent } from '../DashboardComponents/dashboardsidebar/dashboardsidebar.component';
 import { CommonModule } from '@angular/common';
@@ -27,19 +27,29 @@ import { DeviceService } from '../../shared/services/device.service';
   styleUrls: ['./pricing.component.scss']
 })
 export class PricingComponent implements OnInit {
+  @ViewChild('userForm') userForm: any;
+  @ViewChild('mobileUserForm') mobileUserForm: any;
   get plans() { return this.pricing.getPlans(); }
   get addons() { return this.pricing.getAddons(); }
   showInlineCheckout = false;
   showAllPlans = false;
   showModal = false;
+  showBoostCheckoutModal = false;
   checkoutPlan: Plan | null = null;
 
   // Purchase flow
   currentStep = 1; // 1: package, 2: user info, 3: payment, 4: processing, 5: success
+  currentPlan = 'free'; // Default for new users
   selectedPackage: Plan | null = null;
   selectedAddons: Addon[] = [];
   totalCredits = 0;
   totalAmount = 0;
+  selectedChannelsMap: { [key: string]: number } = { boost: 1, max: 1 };
+  channelOptions = [
+    { count: 1, boostPrice: 17, maxPrice: 39 },
+    { count: 2, boostPrice: 29, maxPrice: 59 },
+    { count: 3, boostPrice: 39, maxPrice: 79 }
+  ];
   userInfo = { name: '', email: '', phone: '', address: '' };
   paymentMethods: any[] = [];
   selectedPaymentMethod: any = null;
@@ -70,6 +80,7 @@ export class PricingComponent implements OnInit {
     this.checkIsMobile();
     this.loadUserInfo();
     this.loadPaymentMethods();
+    this.loadSelectedChannelsMap();
   }
 
   @HostListener('window:resize')
@@ -100,6 +111,21 @@ export class PricingComponent implements OnInit {
     }
   }
 
+  private loadSelectedChannelsMap() {
+    if (isPlatformBrowser(this.platformId)) {
+      const stored = localStorage.getItem('selectedChannelsMap');
+      if (stored) {
+        this.selectedChannelsMap = JSON.parse(stored);
+      }
+    }
+  }
+
+  private saveSelectedChannelsMap() {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('selectedChannelsMap', JSON.stringify(this.selectedChannelsMap));
+    }
+  }
+
   private savePaymentMethods() {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem('paymentMethods', JSON.stringify(this.paymentMethods));
@@ -126,6 +152,25 @@ export class PricingComponent implements OnInit {
     }
   }
 
+  selectPlan(plan: Plan) {
+    if (plan.id !== this.currentPlan) {
+      this.selectedPackage = plan;
+      this.calculateTotals();
+      this.currentStep = 2;
+    }
+  }
+
+  getPlanPrice(planId: 'boost' | 'max'): number {
+    const channel = this.channelOptions.find(c => c.count === this.selectedChannelsMap[planId]);
+    if (!channel) return 0;
+    return planId === 'boost' ? channel.boostPrice : channel.maxPrice;
+  }
+
+  selectChannel(planId: string, count: number) {
+    this.selectedChannelsMap[planId] = count;
+    this.saveSelectedChannelsMap();
+  }
+
   prevStep() {
     if (this.currentStep > 1) {
       this.currentStep--;
@@ -133,9 +178,12 @@ export class PricingComponent implements OnInit {
   }
 
   submitUserInfo() {
-    // Validate
-    if (!this.userInfo.name || !this.userInfo.email) {
-      this.toastService.showError('Please fill in required fields');
+    const form = this.isMobile ? this.mobileUserForm : this.userForm;
+    if (form && form.invalid) {
+      // Mark all controls as touched to show errors
+      Object.keys(form.controls).forEach(key => {
+        form.controls[key].markAsTouched();
+      });
       return;
     }
     // Update user state
@@ -163,8 +211,12 @@ export class PricingComponent implements OnInit {
 
   calculateTotals() {
     if (this.selectedPackage) {
-      this.totalCredits = this.selectedPackage.monthlyCredits + this.selectedAddons.reduce((sum, a) => sum + a.credits, 0);
-      this.totalAmount = this.selectedPackage.priceMonthly + this.selectedAddons.reduce((sum, a) => sum + a.price, 0);
+      this.totalCredits = this.selectedPackage.monthlyCredits;
+      if (this.selectedPackage.id === 'free') {
+        this.totalAmount = 0;
+      } else {
+        this.totalAmount = this.getPlanPrice(this.selectedPackage.id as 'boost' | 'max') * 12;
+      }
     }
   }
 
@@ -215,7 +267,11 @@ export class PricingComponent implements OnInit {
     this.isProcessing = true;
 
     // Simulate payment
-    this.paymentService.processPayment(this.selectedPaymentMethod.id, this.totalAmount, {}).subscribe(result => {
+    this.paymentService.processPayment(this.selectedPaymentMethod.id, this.totalAmount, {
+      plan: this.selectedPackage!.id,
+      channels: this.selectedChannelsMap[this.selectedPackage!.id],
+      price: this.getPlanPrice(this.selectedPackage!.id as 'boost' | 'max')
+    }).subscribe(result => {
       if (result.success) {
         // Activate subscription
         const subInfo = {
@@ -250,6 +306,9 @@ export class PricingComponent implements OnInit {
   }
 
   finishPurchase() {
+    if (this.selectedPackage) {
+      this.currentPlan = this.selectedPackage.id;
+    }
     this.closeModal();
     this.router.navigate(['/trending-today']);
   }
@@ -313,5 +372,18 @@ export class PricingComponent implements OnInit {
     this.showToast = false;
     this.closeModal();
     this.router.navigate(['/trending-today']);
+  }
+
+  closeBoostCheckoutModal(): void {
+    this.showBoostCheckoutModal = false;
+  }
+
+  onBoostPaymentSuccess(payloadData: any): void {
+    console.log('Boost payment successful:', payloadData);
+    this.showToastMessage('Boost plan purchased successfully!');
+    setTimeout(() => {
+      this.closeBoostCheckoutModal();
+      this.router.navigate(['/trending-today']);
+    }, 1500);
   }
 }

@@ -1,6 +1,6 @@
   <div class="modal-backdrop" (click)="close.emit()">
     <div class="modal-panel" (click)="$event.stopPropagation()">
-      <button class="close-btn" (click)="close.emit()">✕</button>
+      <button class="close-btn" *ngIf="showCloseButton" (click)="close.emit()">✕</button>
       <ng-content></ng-content>
     </div>
   </div>

@@ -7,22 +7,22 @@ import { UserStateService } from './user-state.service';
 export class PricingService {
   private plans: Plan[] = [
     {
-      id: 'monthly',
-      name: 'Monthly',
-      monthlyCredits: 100,
-      priceMonthly: 19.99
+      id: 'free',
+      name: 'Free',
+      monthlyCredits: 3,
+      priceMonthly: 0
     },
     {
-      id: 'quarterly',
-      name: 'Quarterly',
-      monthlyCredits: 320,
-      priceMonthly: 54.99
+      id: 'boost',
+      name: 'Boost',
+      monthlyCredits: 1000, // unlimited, but set high
+      priceMonthly: 17
     },
     {
-      id: 'yearly',
-      name: 'Yearly',
-      monthlyCredits: 1300,
-      priceMonthly: 199.99
+      id: 'max',
+      name: 'Max',
+      monthlyCredits: 1600, // unlimited + 600
+      priceMonthly: 39
     }
   ];
 
